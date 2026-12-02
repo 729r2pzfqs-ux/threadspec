@@ -178,8 +178,27 @@ def check_pages():
     return len(files), words
 
 
+def check_sister_links():
+    """Every link to PipeData.org or TorqueSpec.org must be in that site's sitemap (skipped without a checkout)."""
+    import related
+    import threads
+    maps = {'https://pipedata.org': ('pipedata', 'docs', 'sitemap.xml'),
+            'https://torquespec.org': ('torquespec', 'sitemap.xml')}
+    known, have = set(), set()
+    for site, parts in maps.items():
+        path = os.path.join(os.path.dirname(ROOT), *parts)
+        if os.path.isfile(path):
+            have.add(site)
+            known.update(re.findall(r'<loc>([^<]+)</loc>', open(path).read()))
+    for url in sorted(related.all_links(threads.build())):
+        site = '/'.join(url.split('/')[:3])
+        if site in have and url not in known:
+            err(f"sister-site link not in {site} sitemap: {url}")
+
+
 def main():
     n = check_data()
+    check_sister_links()
     pages, words = check_pages()
     for e_ in errors[:60]:
         print('FAIL', e_)

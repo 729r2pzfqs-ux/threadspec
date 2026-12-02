@@ -1,5 +1,6 @@
 """Detail pages for 60 degree threads: ISO metric and Unified inch."""
 import drills
+import related
 import svg
 import tables
 from content import USES
@@ -355,6 +356,7 @@ def build(t, fams, prev, nxt):
     links.append(('Tap drill chart', '/tap-drill-chart/'))
     links.append(('Thread calculator', '/calculator/'))
     b.append('<section><h2>Related sizes and tools</h2>' + chips(links) + '</section>')
+    b += filter(None, [related.screw(t)])
     b.append(sources(t))
 
     schema = [webpage_ld(t['url'], title, desc,

@@ -1,5 +1,6 @@
 """Detail pages for pipe threads: NPT (ASME B1.20.1) and BSP parallel G (ISO 228-1)."""
 import drills
+import related
 import svg
 import tables
 from content import USES
@@ -145,6 +146,7 @@ def build_npt(t, fams, prev, nxt):
     links += [('All NPT sizes', '/pipe-threads/'), ('BSP thread chart', '/bsp/'),
               ('Tap drill chart', '/tap-drill-chart/'), ('Thread identifier', '/thread-identifier/')]
     b.append('<section><h2>Related sizes and tools</h2>' + chips(links) + '</section>')
+    b += filter(None, [related.npt(t)])
     b.append(f'<p class="small muted">Sources: ASME B1.20.1 (dimensions, Table 2; suggested drills, Appendix), '
              f'Machinery’s Handbook and tap makers’ charts (shop tap drill sizes). <a href="/about/#sources">How this site checks '
              f'its data</a>. Last reviewed {TODAY_TEXT}.</p>')
@@ -345,6 +347,7 @@ def build_bsp(t, fams, prev, nxt):
     links += [('All BSP sizes', '/bsp/'), ('NPT thread chart', '/pipe-threads/'),
               ('Tap drill chart', '/tap-drill-chart/'), ('Thread identifier', '/thread-identifier/')]
     b.append('<section><h2>Related sizes and tools</h2>' + chips(links) + '</section>')
+    b += filter(None, [related.bsp(t)])
     b.append(f'<p class="small muted">Sources: ISO 228-1 (dimensions and sealing principle), ISO 7-1 (taper '
              f'threads), tap manufacturers’ drill charts. <a href="/about/#sources">How this site checks its '
              f'data</a>. Last reviewed {TODAY_TEXT}.</p>')

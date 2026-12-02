@@ -23,6 +23,7 @@ Python 3.12 or newer, standard library only.
 | `build/shell.py` | Page shell, head scripts, structured data, helpers |
 | `build/detail60.py` | Pages for metric and Unified threads |
 | `build/detailpipe.py` | Pages for NPT and BSP threads |
+| `build/related.py` | Links to PipeData.org and TorqueSpec.org on thread pages; `check.py` checks them against those sites' sitemaps when the checkouts are in `../pipedata` and `../torquespec` |
 | `build/hubs.py` | Chart pages, tap drill chart, home page |
 | `build/guides.py` | Guides, calculator, identifier, about, privacy, 404 |
 | `build/check.py` | Data and page checks |
