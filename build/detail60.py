@@ -4,7 +4,7 @@ import related
 import svg
 import tables
 from content import USES
-from shell import (IN, bar, chips, e, facts, g, page, sig, spec_table, table, thousands, webpage_ld)
+from shell import (IN, bar, chips, e, facts, fx, g, page, sig, spec_table, table, thousands, webpage_ld)
 from threads import pct_thread
 
 FAMILY_HUB = {
@@ -20,15 +20,15 @@ def is_m(t):
 
 def nat(t, v, unit=True):
     """Value in the thread's own unit."""
-    s = f"{v:.3f}" if is_m(t) else f"{v:.4f}"
+    s = f"{fx(v, 3)}" if is_m(t) else f"{fx(v, 4)}"
     return s + ((' mm' if is_m(t) else ' in') if unit else '')
 
 
 def alt(t, v, unit=True):
     """Value converted to the other unit."""
     if is_m(t):
-        return f"{v / IN:.4f}" + (' in' if unit else '')
-    return f"{v * IN:.3f}" + (' mm' if unit else '')
+        return f"{fx(v / IN, 4)}" + (' in' if unit else '')
+    return f"{fx(v * IN, 3)}" + (' mm' if unit else '')
 
 
 def area(t):
@@ -44,12 +44,12 @@ def area(t):
 def in2(a):
     """Stress area in square inches with the precision ASME B1.1 prints."""
     if a < 0.01:
-        return f"{a:.5f}"
+        return f"{fx(a, 5)}"
     if a < 0.1:
-        return f"{a:.4f}"
+        return f"{fx(a, 4)}"
     s = f"{a:g}"
     if a < 1 and len(s.split('.')[1]) < 3:
-        s = f"{a:.3f}"
+        s = f"{fx(a, 3)}"
     return s
 
 
@@ -61,7 +61,7 @@ def area_native(t):
 def drill_text(t):
     if is_m(t):
         return f"{t['drill_name']}"
-    return f"{t['drill_name']} ({t['drill_in']:.4f} in)"
+    return f"{t['drill_name']} ({fx(t['drill_in'], 4)} in)"
 
 
 def minor_limits(t):
@@ -94,7 +94,7 @@ def drill_options(t):
     if is_m(t):
         n, d_in = drills.nearest_inch(rec / IN)
         dia = d_in * IN
-        name = n + f" ({d_in:.4f} in)"
+        name = n + f" ({fx(d_in, 4)} in)"
     else:
         v = drills.nearest_metric(rec * IN)
         dia = v / IN
@@ -139,7 +139,7 @@ def lead_text(t, fams):
     if t['family'] == 'metric':
         s = (f"{t['name']} is the ISO metric coarse thread for {g(d)} mm fasteners, which is why it is "
              f"usually written simply as M{g(d)}. It has a 60° profile with a pitch of {g(p)} mm "
-             f"({t['tpi']:.1f} threads per inch).")
+             f"({fx(t['tpi'], 1)} threads per inch).")
         if t['choice']:
             s += f" ISO 261 lists M{g(d)} as a {ORD[t['choice']]}-choice diameter."
         if others:
@@ -149,30 +149,30 @@ def lead_text(t, fams):
     if t['family'] == 'metric-fine':
         c = next((x for x in fams['metric'] if abs(x['d'] - d) < 1e-9), None)
         s = (f"{t['name']} is an ISO metric fine-pitch thread: the {g(d)} mm diameter with a "
-             f"{g(p)} mm pitch ({t['tpi']:.1f} threads per inch)")
+             f"{g(p)} mm pitch ({fx(t['tpi'], 1)} threads per inch)")
         if c:
             gain = (t['As'] / c['As'] - 1) * 100
             s += (f" instead of the coarse {g(c['p'])} mm of <a href=\"{c['url']}\">{c['name']}</a>. "
-                  f"The thread is {c['h_int'] - t['h_int']:.2f} mm shallower, so the tensile stress area "
-                  f"rises from {area(c)[0]} to {area(t)[0]} mm² ({gain:.0f}% more) and the lead angle "
-                  f"falls from {c['lead']:.2f}° to {t['lead']:.2f}°.")
+                  f"The thread is {fx(c['h_int'] - t['h_int'], 2)} mm shallower, so the tensile stress area "
+                  f"rises from {area(c)[0]} to {area(t)[0]} mm² ({fx(gain, 0)}% more) and the lead angle "
+                  f"falls from {fx(c['lead'], 2)}° to {fx(t['lead'], 2)}°.")
         else:
             s += '.'
         return s
     fam = t['family']
     kind = {'unc': 'coarse', 'unf': 'fine', 'unef': 'extra fine'}[fam]
     lab = t['label']
-    size = (f"number {lab[1:]} size (major diameter {d:.3f} in, {d * IN:.2f} mm)" if lab.startswith('#')
-            else f"{lab} in ({d * IN:.2f} mm) diameter")
+    size = (f"number {lab[1:]} size (major diameter {fx(d, 3)} in, {fx(d * IN, 2)} mm)" if lab.startswith('#')
+            else f"{lab} in ({fx(d * IN, 2)} mm) diameter")
     s = (f"{t['name']} is the Unified {kind} thread for the {size}: {g(t['tpi'])} threads per inch, "
-         f"a pitch of {p:.5f} in ({p * IN:.3f} mm), on a 60° profile. ASME B1.1 lists it in the "
+         f"a pitch of {fx(p, 5)} in ({fx(p * IN, 3)} mm), on a 60° profile. ASME B1.1 lists it in the "
          f"{fam.upper()} series{' as a secondary size' if t['secondary'] else ''}.")
     c = next((x for x in fams['unc'] if abs(x['d'] - d) < 1e-9), None)
     if fam != 'unc' and c:
         gain = (t['as_pub'] / c['as_pub'] - 1) * 100
         s += (f" Against the coarse <a href=\"{c['url']}\">{c['name']}</a> it has {g(t['tpi'])} threads "
-              f"per inch instead of {g(c['tpi'])}, a stress area {gain:.0f}% larger and a lead angle of "
-              f"{t['lead']:.2f}° instead of {c['lead']:.2f}°.")
+              f"per inch instead of {g(c['tpi'])}, a stress area {fx(gain, 0)}% larger and a lead angle of "
+              f"{fx(t['lead'], 2)}° instead of {fx(c['lead'], 2)}°.")
     elif others:
         s += " Finer threads on the same diameter are " + join_links(others) + "."
     return s
@@ -197,16 +197,16 @@ def build(t, fams, prev, nxt):
 
     # ---- title and description
     if m:
-        title = f"{name} Tap Drill: {t['drill_name']} — Pitch Ø {t['d2']:.3f} mm, ISO 724"
-        desc = (f"{name} tap drill is {t['drill_name']} ({t['drill_pct']:.0f}% thread). Pitch Ø {t['d2']:.3f} mm, "
-                f"minor Ø {t['d1']:.3f} mm, stress area {area(t)[0]} mm²")
+        title = f"{name} Tap Drill: {t['drill_name']} — Pitch Ø {fx(t['d2'], 3)} mm, ISO 724"
+        desc = (f"{name} tap drill is {t['drill_name']} ({fx(t['drill_pct'], 0)}% thread). Pitch Ø {fx(t['d2'], 3)} mm, "
+                f"minor Ø {fx(t['d1'], 3)} mm, stress area {area(t)[0]} mm²")
         if t['clear']:
             desc += f", clearance hole {g(t['clear'][1])} mm"
         desc += '. ' + ('6g/6H limits per ISO 965-1.' if t.get('tol') else 'Dimensions per ISO 724.')
     else:
         title = f"{name} Tap Drill: {drill_text(t).replace(' in)', '\")')} — ASME B1.1"
-        desc = (f"{name} tap drill is {t['drill_name']} ({t['drill_in']:.4f} in, {t['drill_mm']:.2f} mm). "
-                f"Major Ø {t['d']:.4f} in, pitch Ø {t['d2']:.4f} in, minor Ø {t['d1']:.4f} in, "
+        desc = (f"{name} tap drill is {t['drill_name']} ({fx(t['drill_in'], 4)} in, {fx(t['drill_mm'], 2)} mm). "
+                f"Major Ø {fx(t['d'], 4)} in, pitch Ø {fx(t['d2'], 4)} in, minor Ø {fx(t['d1'], 4)} in, "
                 f"stress area {area(t)[1]} in². 2A/2B limits.")
     h1 = f"{name} Thread Dimensions and Tap Drill"
 
@@ -218,27 +218,27 @@ def build(t, fams, prev, nxt):
         b.append(f'<p>{e(use)}</p>')
 
     # ---- facts
-    fx = [('Tap drill', t['drill_name'], f"{t['drill_pct']:.0f}% thread"
-           + ('' if m else f", {t['drill_mm']:.2f} mm"), True),
+    key_facts = [('Tap drill', t['drill_name'], f"{fx(t['drill_pct'], 0)}% thread"
+           + ('' if m else f", {fx(t['drill_mm'], 2)} mm"), True),
           ('Pitch', f"{g(t['p'])} mm" if m else f"{g(t['tpi'])} TPI",
-           f"{t['tpi']:.1f} TPI" if m else f"{t['p'] * IN:.3f} mm", False),
+           f"{fx(t['tpi'], 1)} TPI" if m else f"{fx(t['p'] * IN, 3)} mm", False),
           ('Major diameter', nat(t, t['d']), alt(t, t['d']), False),
           ('Pitch diameter', nat(t, t['d2']), alt(t, t['d2']), False),
           ('Minor diameter (nut)', nat(t, t['d1']), alt(t, t['d1']), False),
           ('Tensile stress area', a_nat, a_alt, False)]
     if t['clear']:
         if m:
-            fx.append(('Clearance hole', f"{g(t['clear'][1])} mm", 'medium fit, ISO 273', False))
+            key_facts.append(('Clearance hole', f"{g(t['clear'][1])} mm", 'medium fit, ISO 273', False))
         else:
             c = t['clear'][1]
-            fx.append(('Clearance hole', drills_label(c), 'normal fit, ASME B18.2.8', False))
-    b.append(facts(fx))
+            key_facts.append(('Clearance hole', drills_label(c), 'normal fit, ASME B18.2.8', False))
+    b.append(facts(key_facts))
 
     # ---- diagrams
-    fmt_len = (lambda v: f"{g(v, 3)} mm") if m else (lambda v: f"{v:.3f} in")
+    fmt_len = (lambda v: f"{g(v, 3)} mm") if m else (lambda v: f"{fx(v, 3)} in")
     sv = svg.scale_view(name, t['d'], t['p'], t['h_ext'], u1, fmt_len, 'cp-scale')
     labels = {
-        'p': f"P = {g(t['p'])} mm" if m else f"P = {t['p']:.4f} in",
+        'p': f"P = {g(t['p'])} mm" if m else f"P = {fx(t['p'], 4)} in",
         'maj': ('major Ø d', nat(t, t['d'])),
         'pit': ('pitch Ø d2', nat(t, t['d2'])),
         'min': ('minor Ø D1', nat(t, t['d1'])),
@@ -249,8 +249,8 @@ def build(t, fams, prev, nxt):
                           f"{nat(t, t['d'])}, pitch diameter {nat(t, t['d2'])}, minor diameter {nat(t, t['d1'])}.")
     shown = (300 - 16) / (124 / t['d'])
     b.append('<section><h2>Thread profile</h2><div class="figs">'
-             + svg.figure(sv, f"{name} drawn to scale: {shown / t['p']:.0f} threads in "
-                              + (f"{shown:.1f} mm" if m else f"{shown:.2f} in") + " of length.")
+             + svg.figure(sv, f"{name} drawn to scale: {fx(shown / t['p'], 0)} threads in "
+                              + (f"{fx(shown, 1)} mm" if m else f"{fx(shown, 2)} in") + " of length.")
              + svg.figure(pv, f"Basic profile with the {name} dimensions. The nut and bolt share the "
                               f"same pitch diameter.")
              + '</div></section>')
@@ -260,7 +260,7 @@ def build(t, fams, prev, nxt):
                 else 'Minor diameter, external UNR thread d<sub>3</sub>')
     rows = [
         ('Major diameter d = D', nat(t, t['d'], 0), alt(t, t['d'], 0)),
-        ('Pitch P', nat(t, t['p'], 0) if m else f"{t['p']:.5f}", alt(t, t['p'], 0)),
+        ('Pitch P', nat(t, t['p'], 0) if m else f"{fx(t['p'], 5)}", alt(t, t['p'], 0)),
         ('Pitch diameter d<sub>2</sub> = D<sub>2</sub>', nat(t, t['d2'], 0), alt(t, t['d2'], 0)),
         ('Minor diameter, internal thread D<sub>1</sub>', nat(t, t['d1'], 0), alt(t, t['d1'], 0)),
         (ext_name, nat(t, t['d3'], 0), alt(t, t['d3'], 0)),
@@ -272,9 +272,9 @@ def build(t, fams, prev, nxt):
         ('Crest flat of internal thread (P/4)', nat(t, t['root_flat'], 0), alt(t, t['root_flat'], 0)),
     ]
     rows2 = [
-        ('Threads per inch', f"{t['tpi']:.2f}" if m else g(t['tpi'])),
+        ('Threads per inch', f"{fx(t['tpi'], 2)}" if m else g(t['tpi'])),
         ('Flank angle', '60° (30° each side)'),
-        ('Lead angle at the pitch diameter', f"{t['lead']:.2f}°"),
+        ('Lead angle at the pitch diameter', f"{fx(t['lead'], 2)}°"),
         ('Tensile stress area A<sub>s</sub>', f"{a_nat} ({a_alt})"),
     ]
     std = 'ISO 724' if m else 'ASME B1.1'
@@ -300,7 +300,7 @@ def build(t, fams, prev, nxt):
     # ---- same diameter
     if len(sib) > 1:
         rows_c = [(x['name'], x['p'], x['h_int'], x is t) for x in sib]
-        fd = (lambda v: f"{v:.3f} mm") if m else (lambda v: f"{v:.4f} in")
+        fd = (lambda v: f"{fx(v, 3)} mm") if m else (lambda v: f"{fx(v, 4)} in")
         cmp_svg = svg.pitch_compare(rows_c, fd)
         head = ['Thread', 'Pitch (mm)' if m else 'TPI', f'Pitch Ø ({u1})', f'Minor Ø D1 ({u1})',
                 'Stress area (' + ('mm²' if m else 'in²') + ')', 'Tap drill']
@@ -328,14 +328,14 @@ def build(t, fams, prev, nxt):
         diff = xd - dmm
         word = 'larger' if diff > 0 else 'smaller'
         other = 'inch' if m else 'metric'
-        trs = [[name + ' (this thread)', f"{dmm:.3f}", f"{pmm:.3f}", f"{IN / pmm:.2f}", '—']]
+        trs = [[name + ' (this thread)', f"{fx(dmm, 3)}", f"{fx(pmm, 3)}", f"{fx(IN / pmm, 2)}", '—']]
         for x2, xd2, xp2 in near:
-            trs.append([f'<a href="{x2["url"]}">{x2["name"]}</a>', f"{xd2:.3f}", f"{xp2:.3f}",
-                        f"{IN / xp2:.2f}", f"{xd2 - dmm:+.3f}"])
+            trs.append([f'<a href="{x2["url"]}">{x2["name"]}</a>', f"{fx(xd2, 3)}", f"{fx(xp2, 3)}",
+                        f"{fx(IN / xp2, 2)}", f"{fx(xd2 - dmm, 3, True)}"])
         b.append(f'<section><h2>Closest {other} thread</h2>'
                  f'<p>No {other} thread is interchangeable with {name}. The nearest is '
-                 f'<a href="{x["url"]}">{x["name"]}</a>, which is {abs(diff):.2f} mm {word} in diameter with a '
-                 f'pitch of {xp:.3f} mm against {pmm:.3f} mm. A nut may start on the wrong thread and then '
+                 f'<a href="{x["url"]}">{x["name"]}</a>, which is {fx(abs(diff), 2)} mm {word} in diameter with a '
+                 f'pitch of {fx(xp, 3)} mm against {fx(pmm, 3)} mm. A nut may start on the wrong thread and then '
                  f'bind or strip, so identify by both diameter and pitch.</p>'
                  + table(['Thread', 'Major Ø (mm)', 'Pitch (mm)', 'TPI', 'Ø difference (mm)'], trs, 'chart',
                          label=f"{name} against the closest {other} threads",
@@ -382,15 +382,15 @@ def limits_section(t):
                     f'ISO 965-2 specifies tolerance classes 5H for the nut and 6h for the screw on '
                     f'M1, M1.2 and M1.4.</p></section>')
         d, d2, d1 = t['d'], t['d2'], t['d1']
-        ext = [('Major diameter d', f"{d - L['es']:.3f}", f"{d - L['es'] - L['Td']:.3f}", f"{L['Td']:.3f}"),
-               ('Pitch diameter d<sub>2</sub>', f"{d2 - L['es']:.3f}", f"{d2 - L['es'] - L['Td2']:.3f}",
-                f"{L['Td2']:.3f}")]
-        itn = [('Minor diameter D<sub>1</sub>', f"{d1 + L['TD1']:.3f}", f"{d1:.3f}", f"{L['TD1']:.3f}"),
-               ('Pitch diameter D<sub>2</sub>', f"{d2 + L['TD2']:.3f}", f"{d2:.3f}", f"{L['TD2']:.3f}")]
+        ext = [('Major diameter d', f"{fx(d - L['es'], 3)}", f"{fx(d - L['es'] - L['Td'], 3)}", f"{fx(L['Td'], 3)}"),
+               ('Pitch diameter d<sub>2</sub>', f"{fx(d2 - L['es'], 3)}", f"{fx(d2 - L['es'] - L['Td2'], 3)}",
+                f"{fx(L['Td2'], 3)}")]
+        itn = [('Minor diameter D<sub>1</sub>', f"{fx(d1 + L['TD1'], 3)}", f"{fx(d1, 3)}", f"{fx(L['TD1'], 3)}"),
+               ('Pitch diameter D<sub>2</sub>', f"{fx(d2 + L['TD2'], 3)}", f"{fx(d2, 3)}", f"{fx(L['TD2'], 3)}")]
         return (f'<section><h2>{name} tolerance limits (6g bolt, 6H nut)</h2>'
                 f'<p>6g and 6H are the general-purpose tolerance classes for commercial screws and nuts. '
-                f'The 6g screw has a fundamental deviation of {L["es"] * 1000:.0f} µm, so even at its '
-                f'largest it sits {L["es"]:.3f} mm below the basic size and leaves room for a thin plating.</p>'
+                f'The 6g screw has a fundamental deviation of {fx(L["es"] * 1000, 0)} µm, so even at its '
+                f'largest it sits {fx(L["es"], 3)} mm below the basic size and leaves room for a thin plating.</p>'
                 + table(['External thread 6g', 'Max (mm)', 'Min (mm)', 'Tolerance (mm)'], ext, 'chart',
                         label=f"{name} 6g limits")
                 + table(['Internal thread 6H', 'Max (mm)', 'Min (mm)', 'Tolerance (mm)'], itn, 'chart',
@@ -398,7 +398,7 @@ def limits_section(t):
                 + '<p class="small muted">Computed from the ISO 965-1 deviations and tolerances for normal '
                   'length of engagement; the results match the limits tabulated in ISO 965-2.</p></section>')
     L = t['limits']
-    tol = lambda a, b: f"{float(a) - float(b):.4f}"
+    tol = lambda a, b: f"{fx(float(a) - float(b), 4)}"
     ext = [('Major diameter', L[1], L[2], tol(L[1], L[2])),
            ('Pitch diameter', L[3], L[4], tol(L[3], L[4]))]
     itn = [('Minor diameter', L[6], L[5], tol(L[6], L[5])),
@@ -418,9 +418,9 @@ def tap_section(t, opts, lim):
     m = is_m(t)
     name = t['name']
     out = [f'<section id="tap-drill"><h2>{name} tap drill size</h2>']
-    big = t['drill_name'] if m else f"{t['drill_name']} ({t['drill_in']:.4f} in, {t['drill_mm']:.2f} mm)"
+    big = t['drill_name'] if m else f"{t['drill_name']} ({fx(t['drill_in'], 4)} in, {fx(t['drill_mm'], 2)} mm)"
     out.append(f'<div class="answer"><p>Tap drill for {name}: <span class="big">{big}</span></p>'
-               f'<p>This leaves about {t["drill_pct"]:.0f}% thread in the tapped hole.</p></div>')
+               f'<p>This leaves about {fx(t["drill_pct"], 0)}% thread in the tapped hole.</p></div>')
     if m:
         exact = t['drill_exact']
         if abs(exact - t['drill_mm']) > 1e-9:
@@ -433,7 +433,7 @@ def tap_section(t, opts, lim):
         basis = t['drill_basis']
         if basis == 'chart':
             out.append(f'<p>{t["drill_name"]} is the drill listed for {name} in standard tap drill charts. '
-                       f'It is {t["d"] - t["drill_in"]:.4f} in under the {t["d"]:.4f} in major diameter.</p>')
+                       f'It is {fx(t["d"] - t["drill_in"], 4)} in under the {fx(t["d"], 4)} in major diameter.</p>')
         elif basis == 'single':
             out.append(f'<p>Few charts list a drill for a thread this large, and holes of this size are '
                        f'normally bored rather than drilled. {t["drill_name"]} follows the usual rule of major '
@@ -444,7 +444,7 @@ def tap_section(t, opts, lim):
     if lim:
         cls = '6H' if m else '2B'
         u = 'mm' if m else 'in'
-        f3 = (lambda v: f"{v:.3f}") if m else (lambda v: f"{v:.3f}")
+        f3 = (lambda v: f"{fx(v, 3)}") if m else (lambda v: f"{fx(v, 3)}")
         rec_in = lim[0] - 1e-9 <= (t['drill_mm'] if m else t['drill_in']) <= lim[1] + 1e-9
         out.append(f'<p>The {cls} minor diameter of the finished nut thread must lie between {f3(lim[0])} and '
                    f'{f3(lim[1])} {u}. '
@@ -458,7 +458,7 @@ def tap_section(t, opts, lim):
         if o['rec']:
             tag = '<span class="tag">recommended</span>'
         within = '—' if o['within'] is None else ('yes' if o['within'] else 'no')
-        rows.append([o['name'] + tag, f"{o['mm']:.2f}", f"{o['in']:.4f}", f"{o['pct']:.0f}%",
+        rows.append([o['name'] + tag, f"{fx(o['mm'], 2)}", f"{fx(o['in'], 4)}", f"{fx(o['pct'], 0)}%",
                      within, bar(o['pct'])])
         rc.append('rec' if o['rec'] else '')
     cls = '6H' if m else '2B'
@@ -491,9 +491,9 @@ def clearance_section(t):
                 f'clearance hole for the {size} size. Size the hole from the fit the joint needs.</p></section>')
     if m:
         c = t['clear']
-        rows = [('Fine (H12)', g(c[0]), f"{c[0] / IN:.4f}", g(c[0] - t['d'])),
-                ('Medium (H13)', g(c[1]), f"{c[1] / IN:.4f}", g(c[1] - t['d'])),
-                ('Coarse (H14)', g(c[2]), f"{c[2] / IN:.4f}", g(c[2] - t['d']))]
+        rows = [('Fine (H12)', g(c[0]), f"{fx(c[0] / IN, 4)}", g(c[0] - t['d'])),
+                ('Medium (H13)', g(c[1]), f"{fx(c[1] / IN, 4)}", g(c[1] - t['d'])),
+                ('Coarse (H14)', g(c[2]), f"{fx(c[2] / IN, 4)}", g(c[2] - t['d']))]
         return (f'<section><h2>Clearance hole for {size}</h2>'
                 f'<p>The clearance hole depends only on the {g(t["d"])} mm diameter, not on the pitch. '
                 f'The medium series, {g(c[1])} mm, is the usual choice for general assembly.</p>'
@@ -504,9 +504,9 @@ def clearance_section(t):
     rows = []
     for fit, n in zip(('Close', 'Normal', 'Loose'), c):
         dia = drills.inch_drill(n)
-        rows.append((fit, drills_label(n), f"{dia:.4f}", f"{dia * IN:.2f}", f"{dia - t['d']:.4f}"))
+        rows.append((fit, drills_label(n), f"{fx(dia, 4)}", f"{fx(dia * IN, 2)}", f"{fx(dia - t['d'], 4)}"))
     return (f'<section><h2>Clearance hole for {size}</h2>'
-            f'<p>The clearance hole depends only on the {t["d"]:.4f} in diameter, not on the thread series. '
+            f'<p>The clearance hole depends only on the {fx(t["d"], 4)} in diameter, not on the thread series. '
             f'The normal fit, a {drills_label(c[1])} drill, is the usual choice for general assembly.</p>'
             + table(['Fit', 'Drill', 'Hole Ø (in)', 'Hole Ø (mm)', 'Clearance on Ø (in)'], rows, 'chart',
                     label=f"Clearance holes for {size}")
@@ -578,9 +578,9 @@ def formula_section(t):
     name = t['name']
     d, p = t['d'], t['p']
     u = 'mm' if m else 'in'
-    f = (lambda v: f"{v:.3f}") if m else (lambda v: f"{v:.4f}")
-    ds = g(d) if m else f"{d:.4f}"
-    ps = g(p) if m else f"{p:.5f}"
+    f = (lambda v: f"{fx(v, 3)}") if m else (lambda v: f"{fx(v, 4)}")
+    ds = g(d) if m else f"{fx(d, 4)}"
+    ps = g(p) if m else f"{fx(p, 5)}"
     k3, h3 = ('1.226869', '17H/24') if m else ('1.190785', '11H/16')
     items = [
         f"P = {ps} {u}" + ('' if m else f" = 1 ÷ {g(t['tpi'])} threads per inch"),
@@ -591,11 +591,11 @@ def formula_section(t):
     ]
     if m:
         items.append(f"A<sub>s</sub> = π/4 × ((d<sub>2</sub> + d<sub>3</sub>) ÷ 2)² = π/4 × "
-                     f"{(t['d2'] + t['d3']) / 2:.3f}² = {t['As']:.2f} mm²")
+                     f"{fx((t['d2'] + t['d3']) / 2, 3)}² = {fx(t['As'], 2)} mm²")
     else:
-        items.append(f"A<sub>s</sub> = 0.7854 × (d − 0.9743 × P)² = 0.7854 × {d - 0.9743 * p:.4f}² = "
-                     f"{t['As']:.5f} in²")
-    items.append(f"Lead angle = arctan(P ÷ (π × d<sub>2</sub>)) = {t['lead']:.2f}°")
+        items.append(f"A<sub>s</sub> = 0.7854 × (d − 0.9743 × P)² = 0.7854 × {fx(d - 0.9743 * p, 4)}² = "
+                     f"{fx(t['As'], 5)} in²")
+    items.append(f"Lead angle = arctan(P ÷ (π × d<sub>2</sub>)) = {fx(t['lead'], 2)}°")
     return (f'<section><h2>How the {name} dimensions are calculated</h2><div class="panel">'
             f'<p>Every basic dimension follows from the major diameter and the pitch:</p><ul>'
             + ''.join(f'<li>{i}</li>' for i in items) + '</ul></div></section>')

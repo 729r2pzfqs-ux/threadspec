@@ -1,5 +1,6 @@
 """Page shell, formatting helpers and structured data for ThreadSpec.org."""
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
 SITE = 'https://threadspec.org'
@@ -194,25 +195,37 @@ def strip0(s):
     return s.rstrip('0').rstrip('.') if '.' in s else s
 
 
+def fx(v, nd=0, sign=False):
+    """v with nd decimals, rounded half up: 3/8 in = 9.525 mm prints as 9.53.
+
+    Python's own formatting rounds the binary value, and 9.525 is stored as 9.52499999..., so
+    f"{9.525:.2f}" gives 9.52. Rounding first to 9 decimals removes that representation error
+    before the half-up rounding. sign=True adds a + to positive values, like the + format flag."""
+    q = Decimal(f"{v:.9f}").quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
+    if q == 0:
+        q = abs(q)  # no "-0.00"
+    return f"{q:+f}" if sign else f"{q:f}"
+
+
 def mm(v, nd=3):
-    return f"{v:.{nd}f}"
+    return fx(v, nd)
 
 
 def inch(v, nd=4):
-    return f"{v:.{nd}f}"
+    return fx(v, nd)
 
 
 def mm_u(v, nd=3):
-    return f"{v:.{nd}f} mm"
+    return f"{fx(v, nd)} mm"
 
 
 def in_u(v, nd=4):
-    return f"{v:.{nd}f} in"
+    return f"{fx(v, nd)} in"
 
 
 def g(v, nd=3):
     """Short form without trailing zeros: 8, 1.25, 0.75."""
-    return strip0(f"{v:.{nd}f}")
+    return strip0(fx(v, nd))
 
 
 def sig(v, n=3):
@@ -221,12 +234,13 @@ def sig(v, n=3):
         return '0'
     from math import floor, log10
     d = n - 1 - floor(log10(abs(v)))
-    s = f"{round(v, d):.{max(d, 0)}f}"
-    return s
+    if d >= 0:
+        return fx(v, d)
+    return fx(round(v, d), 0)
 
 
 def thousands(v):
-    return f"{v:,.0f}"
+    return f"{Decimal(fx(v, 0)):,}"
 
 
 # ---------------------------------------------------------------- html helpers
@@ -289,4 +303,4 @@ def cards(items):
 
 def bar(pct, maxv=100.0):
     w = max(0.0, min(100.0, pct / maxv * 100))
-    return f'<span class="bar" style="width:{w:.0f}%"></span>'
+    return f'<span class="bar" style="width:{fx(w, 0)}%"></span>'

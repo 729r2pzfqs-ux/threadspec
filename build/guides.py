@@ -4,7 +4,7 @@ import json
 import svg
 from detail60 import area
 from hubs import faq, family_links, src_line
-from shell import (IN, ORG, SITE, TODAY_TEXT, chips, e, g, page, table, webpage_ld)
+from shell import (IN, ORG, SITE, TODAY_TEXT, chips, e, fx, g, page, table, webpage_ld)
 
 
 # ---------------------------------------------------------------- NPT vs BSP
@@ -16,9 +16,9 @@ def npt_vs_bsp(fams):
         if not b:
             continue
         same = abs(b['tpi'] - n['tpi']) < 1e-9
-        rows.append([n['label'], f'<a href="{n["url"]}">{g(n["tpi"])}</a>', f"{n['D'] * IN:.2f}",
-                     f"{n['p'] * IN:.3f}", f'<a href="{b["url"]}">{b["tpi"]}</a>', f"{b['d']:.2f}",
-                     f"{b['p']:.3f}", f"{b['d'] - n['D'] * IN:+.2f}", 'same' if same else 'different'])
+        rows.append([n['label'], f'<a href="{n["url"]}">{g(n["tpi"])}</a>', f"{fx(n['D'] * IN, 2)}",
+                     f"{fx(n['p'] * IN, 3)}", f'<a href="{b["url"]}">{b["tpi"]}</a>', f"{fx(b['d'], 2)}",
+                     f"{fx(b['p'], 3)}", f"{fx(b['d'] - n['D'] * IN, 2, True)}", 'same' if same else 'different'])
     rc = ['rec' if r[-1] == 'same' else '' for r in rows]
     title = 'NPT vs BSP Pipe Threads: Angle, Taper & Compatibility'
     desc = ('NPT vs BSP: 60° flanks and a 1 in 16 taper against 55° Whitworth, parallel (G) or taper (R). '
@@ -98,9 +98,9 @@ def coarse_vs_fine(fams):
         gain = (f['As'] / c['As'] - 1) * 100
         m = c['system'] == 'metric'
         a = (lambda t: area(t)[0]) if m else (lambda t: area(t)[1])
-        h = (lambda t: f"{t['h_int']:.3f}") if m else (lambda t: f"{t['h_int']:.4f}")
+        h = (lambda t: f"{fx(t['h_int'], 3)}") if m else (lambda t: f"{fx(t['h_int'], 4)}")
         return [f'<a href="{c["url"]}">{c["name"]}</a>', f'<a href="{f["url"]}">{f["name"]}</a>',
-                f"{h(c)} / {h(f)}", f"{a(c)} / {a(f)}", f"+{gain:.0f}%", f"{c['lead']:.2f}° / {f['lead']:.2f}°"]
+                f"{h(c)} / {h(f)}", f"{a(c)} / {a(f)}", f"+{fx(gain, 0)}%", f"{fx(c['lead'], 2)}° / {fx(f['lead'], 2)}°"]
     mrows = []
     for d, p in ((8, 1), (10, 1.25), (12, 1.25), (12, 1.5), (16, 1.5), (20, 1.5), (24, 2)):
         c = next(t for t in fams['metric'] if t['d'] == d)
@@ -113,7 +113,7 @@ def coarse_vs_fine(fams):
         urows.append(pair(c, f))
     m10 = [t for k in ('metric', 'metric-fine') for t in fams[k] if t['d'] == 10]
     m10.sort(key=lambda t: -t['p'])
-    fig = svg.pitch_compare([(t['name'], t['p'], t['h_int'], False) for t in m10], lambda v: f"{v:.3f} mm")
+    fig = svg.pitch_compare([(t['name'], t['p'], t['h_int'], False) for t in m10], lambda v: f"{fx(v, 3)} mm")
     title = 'Coarse vs Fine Threads: Strength, Pitch & When to Use Each'
     desc = ('Coarse vs fine threads compared with numbers: M10×1.25 has 6% more stress area than M10×1.5, '
             '1/2-20 UNF 13% more than 1/2-13 UNC. When each is the right choice.')
@@ -268,6 +268,8 @@ def terminology(fams):
 # ---------------------------------------------------------------- calculator
 
 CALC_JS = r"""
+// toFixed rounds the binary value (9.525 is 9.52499...), so 3/8 in would show as 9.52 mm; round half up
+function fx(v,n){var k=Math.pow(10,n),r=Math.round(Math.abs(v)*k*(1+1e-12)+1e-9)/k;return (v<0&&r>0?'-':'')+r.toFixed(n)}
 (function(){
 var $=function(i){return document.getElementById(i)};
 function row(k,a,b){return '<tr><th scope="row">'+k+'</th><td class="n">'+a+'</td><td class="n">'+b+'</td></tr>'}
@@ -290,19 +292,19 @@ function calc(){
   var As=m?Math.PI/4*Math.pow((d2+d3)/2,2):0.7854*Math.pow(D-0.9743*P,2);
   var lead=Math.atan(P/(Math.PI*d2))*180/Math.PI;
   function b(v){return row.apply(null,arguments)}
-  function mm(v){return v.toFixed(3)} function inch(v){return (v/25.4).toFixed(4)}
+  function mm(v){return fx(v,3)} function inch(v){return fx((v/25.4),4)}
   out.innerHTML=
-   row('Major diameter d',mm(D),inch(D))+row('Pitch P',mm(P),(P/25.4).toFixed(5))+
-   row('Threads per inch',(25.4/P).toFixed(2),'')+
+   row('Major diameter d',mm(D),inch(D))+row('Pitch P',mm(P),fx((P/25.4),5))+
+   row('Threads per inch',fx((25.4/P),2),'')+
    row('Pitch diameter d<sub>2</sub>',mm(d2),inch(d2))+
    row('Minor diameter, internal D<sub>1</sub>',mm(D1),inch(D1))+
    row('Minor diameter, external d<sub>3</sub>',mm(d3),inch(d3))+
    row('Fundamental triangle height H',mm(H),inch(H))+
    row('Thread height 5H/8',mm(0.541266*P),inch(0.541266*P))+
-   row('Lead angle',lead.toFixed(2)+'°','')+
-   row('Tensile stress area',As.toFixed(2)+' mm²',(As/645.16).toFixed(5)+' in²');
+   row('Lead angle',fx(lead,2)+'°','')+
+   row('Tensile stress area',fx(As,2)+' mm²',fx((As/645.16),5)+' in²');
   var h='';[83,77,70,65,60].forEach(function(p){var dr=D-p/100*1.299038*P;
-   h+='<tr'+(p===77?' class="rec"':'')+'><th scope="row">'+p+'%'+(p===77?' <span class="tag">standard</span>':'')+'</th><td class="n">'+dr.toFixed(2)+'</td><td class="n">'+(dr/25.4).toFixed(4)+'</td></tr>'});
+   h+='<tr'+(p===77?' class="rec"':'')+'><th scope="row">'+p+'%'+(p===77?' <span class="tag">standard</span>':'')+'</th><td class="n">'+fx(dr,2)+'</td><td class="n">'+fx((dr/25.4),4)+'</td></tr>'});
   $('drills').innerHTML=h;
 }
 $('system').addEventListener('change',units);
@@ -375,6 +377,8 @@ def calculator(fams):
 # ---------------------------------------------------------------- identifier
 
 ID_JS = r"""
+// toFixed rounds the binary value (9.525 is 9.52499...), so 3/8 in would show as 9.52 mm; round half up
+function fx(v,n){var k=Math.pow(10,n),r=Math.round(Math.abs(v)*k*(1+1e-12)+1e-9)/k;return (v<0&&r>0?'-':'')+r.toFixed(n)}
 (function(){
 var T=JSON.parse(document.getElementById('thread-data').textContent);
 var $=function(i){return document.getElementById(i)};
@@ -401,7 +405,7 @@ function run(){
   res.sort(function(a,b){return a[0]-b[0]});res=res.slice(0,8);
   if(!res.length){out.innerHTML='<tr><td colspan="6">No standard thread within 12% of that size. Check the measurement and the units.</td></tr>';return}
   var h='';res.forEach(function(r,i){var t=r[1];
-    h+='<tr'+(i===0?' class="rec"':'')+'><th scope="row"><a href="'+t[1]+'">'+t[0]+'</a></th><td>'+FAM[t[2]]+'</td><td class="n">'+t[3].toFixed(3)+'</td><td class="n">'+t[5].toFixed(3)+'</td><td class="n">'+t[4].toFixed(3)+' ('+(25.4/t[4]).toFixed(1)+')</td><td class="n">'+(r[2]>=0?'+':'')+r[2].toFixed(2)+'</td></tr>'});
+    h+='<tr'+(i===0?' class="rec"':'')+'><th scope="row"><a href="'+t[1]+'">'+t[0]+'</a></th><td>'+FAM[t[2]]+'</td><td class="n">'+fx(t[3],3)+'</td><td class="n">'+fx(t[5],3)+'</td><td class="n">'+fx(t[4],3)+' ('+fx((25.4/t[4]),1)+')</td><td class="n">'+(r[2]>=0?'+':'')+fx(r[2],2)+'</td></tr>'});
   out.innerHTML=h;
 }
 ['part','dia','dunit','pitchv','punit'].forEach(function(i){$(i).addEventListener('input',run)});
@@ -421,8 +425,8 @@ def confused(fams):
         m, u = allm[a], allu[b]
         ud, up = u['d'] * IN, u['p'] * IN
         rows.append([f'<a href="{m["url"]}">{a}</a>', f'<a href="{u["url"]}">{b}</a>',
-                     f"{m['d']:.3f} / {ud:.3f}", f"{ud - m['d']:+.3f}", f"{m['p']:.3f} / {up:.3f}",
-                     f"{(up / m['p'] - 1) * 100:+.0f}%"])
+                     f"{fx(m['d'], 3)} / {fx(ud, 3)}", f"{fx(ud - m['d'], 3, True)}", f"{fx(m['p'], 3)} / {fx(up, 3)}",
+                     f"{fx((up / m['p'] - 1) * 100, 0, True)}%"])
     return ('<section><h2>Pairs that are easily confused</h2>'
             '<p>These metric and inch threads are close enough in size for a nut of one to start on a bolt of '
             'the other. None of the pairs is interchangeable: the joint either binds after a few turns or '

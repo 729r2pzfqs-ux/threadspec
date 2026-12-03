@@ -1,7 +1,7 @@
 """Chart (hub) pages, the combined tap drill chart and the home page."""
 import svg
 from detail60 import area
-from shell import (IN, ORG, SITE, TODAY_TEXT, cards, chips, dataset_ld, e, g, page, table, webpage_ld)
+from shell import (IN, ORG, SITE, TODAY_TEXT, cards, chips, dataset_ld, e, fx, g, page, table, webpage_ld)
 
 XT_MM = [1, 2, 3, 5, 8, 12, 20, 36, 68]
 XT_IN = [0.06, 0.125, 0.25, 0.5, 1, 2, 4]
@@ -50,8 +50,8 @@ def metric_hub(fams):
     ts = fams['metric']
     rows = []
     for t in ts:
-        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>', g(t['p']), f"{t['d2']:.3f}", f"{t['d1']:.3f}",
-                     f"{t['d3']:.3f}", g(t['drill_mm'], 2), g(t['clear'][1]) if t['clear'] else '—',
+        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>', g(t['p']), f"{fx(t['d2'], 3)}", f"{fx(t['d1'], 3)}",
+                     f"{fx(t['d3'], 3)}", g(t['drill_mm'], 2), g(t['clear'][1]) if t['clear'] else '—',
                      area(t)[0], {1: '1st', 2: '2nd', 3: '3rd'}[t['choice']]])
     title = 'ISO Metric Thread Chart: M1 to M68 Coarse, Tap Drills'
     desc = ('Tap drills for all 36 ISO metric coarse threads, M1 to M68. M6: 5 mm; M8: 6.8 mm; M10: 8.5 mm; '
@@ -107,8 +107,8 @@ def metric_fine_hub(fams):
     rows = []
     for t in ts:
         flag = ' *' if t['note'] else ''
-        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>{flag}', g(t['p']), f"{t['d2']:.3f}",
-                     f"{t['d1']:.3f}", f"{t['d3']:.3f}", g(t['drill_mm'], 2),
+        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>{flag}', g(t['p']), f"{fx(t['d2'], 3)}",
+                     f"{fx(t['d1'], 3)}", f"{fx(t['d3'], 3)}", g(t['drill_mm'], 2),
                      g(t['clear'][1]) if t['clear'] else '—', area(t)[0]])
     title = 'ISO Metric Fine Thread Chart: M3 to M48, Tap Drills'
     desc = ('Tap drills for 56 ISO metric fine threads, M3×0.35 to M48×3. M8×1: 7 mm; M10×1.25: 8.8 mm; '
@@ -247,9 +247,9 @@ def un_hub(fam, fams):
     x = UN_TEXT[fam]
     rows = []
     for t in ts:
-        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>', g(t['tpi']), f"{t['d']:.4f}",
-                     f"{t['d2']:.4f}", f"{t['d1']:.4f}", t['drill_name'], f"{t['drill_in']:.4f}",
-                     f"{t['drill_mm']:.2f}", f"{t['drill_pct']:.0f}%", area(t)[1]])
+        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>', g(t['tpi']), f"{fx(t['d'], 4)}",
+                     f"{fx(t['d2'], 4)}", f"{fx(t['d1'], 4)}", t['drill_name'], f"{fx(t['drill_in'], 4)}",
+                     f"{fx(t['drill_mm'], 2)}", f"{fx(t['drill_pct'], 0)}%", area(t)[1]])
     b = [f'<h1>{x["h1"]}</h1>', f'<p class="lead">{x["lead"]}</p>',
          table(['Thread', 'TPI', 'Major Ø (in)', 'Pitch Ø (in)', 'Minor Ø D1 (in)', 'Tap drill',
                 'Drill (in)', 'Drill (mm)', '% thread', 'Stress area (in²)'], rows, 'chart',
@@ -279,10 +279,10 @@ def npt_hub(fams):
     rows = []
     for t in ts:
         m = t['main']
-        rows.append([f'<a href="{t["url"]}">{t["plain"]}</a>', g(t['tpi']), f"{t['D']:.3f}",
-                     f"{t['D'] * IN:.2f}", m['name'] if m else '—',
-                     t['std']['name'] if t['std'] else '—', f"{t['E0']:.5f}", f"{t['E1']:.5f}",
-                     f"{t['L1']:.3f}", f"{t['L2']:.4f}", f"{t['K0']:.4f}"])
+        rows.append([f'<a href="{t["url"]}">{t["plain"]}</a>', g(t['tpi']), f"{fx(t['D'], 3)}",
+                     f"{fx(t['D'] * IN, 2)}", m['name'] if m else '—',
+                     t['std']['name'] if t['std'] else '—', f"{fx(t['E0'], 5)}", f"{fx(t['E1'], 5)}",
+                     f"{fx(t['L1'], 3)}", f"{fx(t['L2'], 4)}", f"{fx(t['K0'], 4)}"])
     title = 'NPT Thread Chart: 19 Sizes, Tap Drills & OD, ASME B1.20.1'
     desc = ('NPT pipe thread chart, 1/16 to 12 in: TPI, pipe OD, pitch diameters and tap drills. 1/4 NPT: 7/16; '
             '1/2 NPT: 23/32; 3/4 NPT: 59/64; 1 NPT: 1-5/32. ASME B1.20.1.')
@@ -297,7 +297,7 @@ def npt_hub(fams):
                        'suggests for tapping without reaming. E0, E1: pitch diameter at the pipe end and at the hand-tight plane. L1: hand-tight '
                        'engagement. L2: effective thread length. K0: minor diameter at the pipe end.'),
          '<section><h2>Where the diameters are measured</h2>'
-         + svg.figure(svg.npt_view(ex, lambda v, nd=5: f"{v:.{nd}f}"),
+         + svg.figure(svg.npt_view(ex, lambda v, nd=5: fx(v, nd)),
                       '1/2-14 NPT as an example. The pitch diameter grows by 1/16 in for every inch along '
                       'the axis; the taper is exaggerated in the drawing.', 'wide')
          + '<p>Because the thread is tapered it has no single pitch diameter. E<sub>0</sub> is the pitch '
@@ -346,13 +346,13 @@ def bsp_hub(fams):
     rows = []
     for t in ts:
         flag = '' if t['in_iso'] else ' *'
-        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>{flag}', str(t['tpi']), f"{t['p']:.3f}",
-                     f"{t['d']:.3f}", f"{t['d2']:.3f}", f"{t['d1']:.3f}", f"{t['d'] / IN:.4f}",
+        rows.append([f'<a href="{t["url"]}">{t["name"]}</a>{flag}', str(t['tpi']), f"{fx(t['p'], 3)}",
+                     f"{fx(t['d'], 3)}", f"{fx(t['d2'], 3)}", f"{fx(t['d1'], 3)}", f"{fx(t['d'] / IN, 4)}",
                      g(t['drill_mm'], 2)])
     ex = next(t for t in ts if t['label'] == '1/2')
-    labels = {'p': f"P = {ex['p']:.3f} mm", 'maj': ('major Ø d', f"{ex['d']:.3f} mm"),
-              'pit': ('pitch Ø d2', f"{ex['d2']:.3f} mm"), 'min': ('minor Ø d1', f"{ex['d1']:.3f} mm"),
-              'h': f"h = {ex['h']:.3f} mm", 'r': f"r = {ex['r']:.3f}"}
+    labels = {'p': f"P = {fx(ex['p'], 3)} mm", 'maj': ('major Ø d', f"{fx(ex['d'], 3)} mm"),
+              'pit': ('pitch Ø d2', f"{fx(ex['d2'], 3)} mm"), 'min': ('minor Ø d1', f"{fx(ex['d1'], 3)} mm"),
+              'h': f"h = {fx(ex['h'], 3)} mm", 'r': f"r = {fx(ex['r'], 3)}"}
     title = 'BSP G Thread Chart: 21 Sizes, Tap Drills & OD, ISO 228-1'
     desc = ('BSP parallel (G) thread chart, G1/16 to G4: TPI, diameters and tap drills. G1/4: 11.8 mm; '
             'G1/2: 19 mm; G3/4: 24.5 mm; G1: 30.75 mm. 55° Whitworth, ISO 228-1.')
@@ -411,12 +411,12 @@ def tap_chart(fams):
                    ('Choosing a percentage', '#percent')])]
 
     def m_rows(ts):
-        return [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['drill_mm'], 2), f"{t['drill_in']:.4f}",
-                 f"{t['drill_pct']:.0f}%", f"{t['d1']:.3f}"] for t in ts]
+        return [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['drill_mm'], 2), f"{fx(t['drill_in'], 4)}",
+                 f"{fx(t['drill_pct'], 0)}%", f"{fx(t['d1'], 3)}"] for t in ts]
 
     def u_rows(ts):
-        return [[f'<a href="{t["url"]}">{t["name"]}</a>', t['drill_name'], f"{t['drill_in']:.4f}",
-                 f"{t['drill_mm']:.2f}", f"{t['drill_pct']:.0f}%", f"{t['d1']:.4f}"] for t in ts]
+        return [[f'<a href="{t["url"]}">{t["name"]}</a>', t['drill_name'], f"{fx(t['drill_in'], 4)}",
+                 f"{fx(t['drill_mm'], 2)}", f"{fx(t['drill_pct'], 0)}%", f"{fx(t['d1'], 4)}"] for t in ts]
 
     mh = ['Thread', 'Tap drill (mm)', 'Drill (in)', '% thread', 'Minor Ø D1 (mm)']
     uh = ['Thread', 'Tap drill', 'Drill (in)', 'Drill (mm)', '% thread', 'Minor Ø D1 (in)']
@@ -436,8 +436,8 @@ def tap_chart(fams):
     for t in fams['npt']:
         s, r, c = t['std'], t['ream'], t['common']
         rows.append([f'<a href="{t["url"]}">{t["plain"]}</a>',
-                     c['name'] if c else '—', f"{c['in']:.4f}" if c else '—', f"{c['mm']:.2f}" if c else '—',
-                     s['name'] if s else '—', r['name'] if r else '—', f"{t['K0']:.4f}"])
+                     c['name'] if c else '—', f"{fx(c['in'], 4)}" if c else '—', f"{fx(c['mm'], 2)}" if c else '—',
+                     s['name'] if s else '—', r['name'] if r else '—', f"{fx(t['K0'], 4)}"])
     secs.append('<section id="npt"><h2>NPT tap drills</h2>'
                 + table(['Thread', 'Tap drill', 'Drill (in)', 'Drill (mm)', 'ASME B1.20.1, no reaming',
                          'ASME B1.20.1, before reaming', 'Minor Ø K0 (in)'], rows, 'chart',
@@ -445,8 +445,8 @@ def tap_chart(fams):
                         caption='Tap drill: standard shop charts and Machinery’s Handbook. The two ASME '
                                 'columns are the drills suggested in the appendix of ASME B1.20.1.')
                 + '<p class="small"><a href="/pipe-threads/">Full NPT chart and why the columns differ</a></p></section>')
-    rows = [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['drill_mm'], 2), f"{t['drill_in']:.4f}",
-             f"{(t['d'] - t['drill_mm']) / (2 * t['h']) * 100:.0f}%", f"{t['d1']:.3f}"] for t in fams['bsp']]
+    rows = [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['drill_mm'], 2), f"{fx(t['drill_in'], 4)}",
+             f"{fx((t['d'] - t['drill_mm']) / (2 * t['h']) * 100, 0)}%", f"{fx(t['d1'], 3)}"] for t in fams['bsp']]
     secs.append('<section id="bsp"><h2>BSP (G) tap drills</h2>'
                 + table(mh[:4] + ['Minor Ø (mm)'], rows, 'chart', label='BSP tap drills')
                 + '<p class="small"><a href="/bsp/">Full BSP chart</a></p></section>')
@@ -455,7 +455,7 @@ def tap_chart(fams):
     prow = []
     for pct in (100, 90, 83, 77, 70, 65, 60, 50):
         dr = m8['d'] - pct / 100 * 1.299038 * m8['p']
-        prow.append([f"{pct}%", f"{dr:.2f}", f"{pct / 100 * 0.649519 * m8['p']:.3f}",
+        prow.append([f"{pct}%", f"{fx(dr, 2)}", f"{fx(pct / 100 * 0.649519 * m8['p'], 3)}",
                      'hole below the minimum minor Ø: not usable' if pct >= 90 else
                      'basic minor Ø, the smallest allowed hole' if pct == 83 else
                      'standard tap drill (diameter minus pitch)' if pct == 77 else
@@ -510,10 +510,10 @@ def home(fams):
     pm = [t for t in fams['metric'] if t['d'] in (3, 4, 5, 6, 8, 10, 12, 16, 20, 24)]
     pu = [t for t in fams['unc'] if t['label'] in ('#6', '#8', '#10', '1/4', '5/16', '3/8', '1/2', '5/8',
                                                    '3/4', '1')]
-    mrows = [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['p']), f"{t['d2']:.3f}", g(t['drill_mm'], 2),
+    mrows = [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['p']), f"{fx(t['d2'], 3)}", g(t['drill_mm'], 2),
               g(t['clear'][1]), area(t)[0]] for t in pm]
-    urows = [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['tpi']), f"{t['d']:.4f}", f"{t['d2']:.4f}",
-              t['drill_name'], f"{t['drill_mm']:.2f}"] for t in pu]
+    urows = [[f'<a href="{t["url"]}">{t["name"]}</a>', g(t['tpi']), f"{fx(t['d'], 4)}", f"{fx(t['d2'], 4)}",
+              t['drill_name'], f"{fx(t['drill_mm'], 2)}"] for t in pu]
     labels = {'p': 'pitch P', 'maj': ('major', 'diameter'), 'pit': ('pitch', 'diameter'),
               'min': ('minor', 'diameter'), 'h': 'thread height', 'angle': '60°'}
     anat = svg.profile_view('thread', labels,

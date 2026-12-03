@@ -4,7 +4,7 @@ import related
 import svg
 import tables
 from content import USES
-from shell import IN, TODAY_TEXT, bar, chips, e, facts, g, page, spec_table, table, webpage_ld
+from shell import IN, TODAY_TEXT, bar, chips, e, facts, fx, g, page, spec_table, table, webpage_ld
 
 # ISO 7-1 taper sizes (R, Rc, Rp) that share gauge diameters with the G thread of the same size.
 ISO7_SIZES = {'1/16', '1/8', '1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/2', '3', '4'}
@@ -15,15 +15,15 @@ RP_DRILL = {'1/16': 6.55, '1/8': 8.6, '1/4': 11.5, '3/8': 15, '1/2': 18.5, '3/4'
 
 
 def i5(v):
-    return f"{v:.5f}"
+    return f"{fx(v, 5)}"
 
 
 def i4(v):
-    return f"{v:.4f}"
+    return f"{fx(v, 4)}"
 
 
 def m3(v):
-    return f"{v * IN:.3f}"
+    return f"{fx(v * IN, 3)}"
 
 
 def npt_title_drill(t):
@@ -38,36 +38,36 @@ def build_npt(t, fams, prev, nxt):
     main = t['main']
     if main:
         title = f'{lab}" NPT Tap Drill: {main["name"]} — {g(tpi)} TPI, ASME B1.20.1'
-        dtxt = f'tap drill {main["name"]} ({main["in"]:.4f} in)'
+        dtxt = f'tap drill {main["name"]} ({fx(main["in"], 4)} in)'
         if t['std'] and t['common'] and t['common']['name'] != t['std']['name']:
             dtxt += f', or {t["std"]["name"]} per ASME B1.20.1'
     else:
         title = f'{lab}" NPT Thread Dimensions — {g(tpi)} TPI, ASME B1.20.1'
-        dtxt = f'bore before tapping {t["K0"]:.4f} in'
-    desc = (f'{lab}" NPT: {g(tpi)} TPI, pipe OD {t["D"]:.3f} in ({t["D"] * IN:.2f} mm), {dtxt}. '
-            f'Pitch Ø {t["E0"]:.5f} in at pipe end, 1 in 16 taper.')
+        dtxt = f'bore before tapping {fx(t["K0"], 4)} in'
+    desc = (f'{lab}" NPT: {g(tpi)} TPI, pipe OD {fx(t["D"], 3)} in ({fx(t["D"] * IN, 2)} mm), {dtxt}. '
+            f'Pitch Ø {fx(t["E0"], 5)} in at pipe end, 1 in 16 taper.')
     b = [f'<h1>{plain} Thread Dimensions and Tap Drill</h1>']
     lead = (f'{lab} NPT, written in full as {plain}, is the American taper pipe thread for nominal '
             f'{lab} inch pipe: {g(tpi)} threads per inch cut on a 1 in 16 taper, on pipe with an outside '
-            f'diameter of {t["D"]:.3f} in ({t["D"] * IN:.2f} mm). The nominal size names the pipe and is not a '
+            f'diameter of {fx(t["D"], 3)} in ({fx(t["D"] * IN, 2)} mm). The nominal size names the pipe and is not a '
             f'dimension you can measure on the thread.')
     b.append(f'<p class="lead">{lead}</p>')
     use = USES.get(f'{lab} NPT')
     if use:
         b.append(f'<p>{e(use)}</p>')
-    fx = []
+    key_facts = []
     if main:
-        fx.append(('Tap drill', main['name'], f"{main['in']:.4f} in, {main['mm']:.2f} mm", True))
+        key_facts.append(('Tap drill', main['name'], f"{fx(main['in'], 4)} in, {fx(main['mm'], 2)} mm", True))
     else:
-        fx.append(('Bore before tapping', f"{t['K0']:.4f} in", f"{t['K0'] * IN:.2f} mm", True))
-    fx += [('Threads per inch', g(tpi), f"pitch {t['p'] * IN:.3f} mm", False),
-           ('Pipe outside diameter', f"{t['D']:.3f} in", f"{t['D'] * IN:.2f} mm", False),
-           ('Pitch Ø at hand-tight plane', f"{t['E1']:.5f} in", f"{t['E1'] * IN:.3f} mm", False),
-           ('Hand-tight engagement', f"{t['L1']:.3f} in", f"{t['turns']:.2f} threads", False),
-           ('Effective thread length', f"{t['L2']:.4f} in", f"{t['threads_eff']:.2f} threads", False)]
-    b.append(facts(fx))
+        key_facts.append(('Bore before tapping', f"{fx(t['K0'], 4)} in", f"{fx(t['K0'] * IN, 2)} mm", True))
+    key_facts += [('Threads per inch', g(tpi), f"pitch {fx(t['p'] * IN, 3)} mm", False),
+                  ('Pipe outside diameter', f"{fx(t['D'], 3)} in", f"{fx(t['D'] * IN, 2)} mm", False),
+                  ('Pitch Ø at hand-tight plane', f"{fx(t['E1'], 5)} in", f"{fx(t['E1'] * IN, 3)} mm", False),
+                  ('Hand-tight engagement', f"{fx(t['L1'], 3)} in", f"{fx(t['turns'], 2)} threads", False),
+                  ('Effective thread length', f"{fx(t['L2'], 4)} in", f"{fx(t['threads_eff'], 2)} threads", False)]
+    b.append(facts(key_facts))
 
-    fmt = lambda v, nd=5: f"{v:.{nd}f}"
+    fmt = lambda v, nd=5: fx(v, nd)
     dg = svg.npt_view(t, fmt)
     b.append('<section><h2>Where the diameters are measured</h2>'
              + svg.figure(dg, f'{plain} external thread. E0, E1 and E2 are pitch diameters (inches) at three '
@@ -79,7 +79,7 @@ def build_npt(t, fams, prev, nxt):
 
     wrench = 3 if t['D'] <= 2.375 else 2
     rows = [
-        ('Pipe outside diameter D', f"{t['D']:.4f}", m3(t['D'])),
+        ('Pipe outside diameter D', f"{fx(t['D'], 4)}", m3(t['D'])),
         ('Pitch P', i5(t['p']), m3(t['p'])),
         ('Pitch diameter at pipe end E<sub>0</sub>', i5(t['E0']), m3(t['E0'])),
         ('Pitch diameter at hand-tight plane E<sub>1</sub>', i5(t['E1']), m3(t['E1'])),
@@ -94,7 +94,7 @@ def build_npt(t, fams, prev, nxt):
         ('Flank angle', '60° (30° each side)'),
         ('Taper', '1 in 16 on diameter (3/4 in per foot)'),
         ('Taper angle to the axis', '1° 47′ (1.7899°)'),
-        ('Threads engaged by hand', f"{t['turns']:.2f}"),
+        ('Threads engaged by hand', f"{fx(t['turns'], 2)}"),
         ('Wrench make-up', f"{wrench} threads"),
     ]
     b.append(f'<section><h2>{plain} dimensions</h2>'
@@ -109,9 +109,9 @@ def build_npt(t, fams, prev, nxt):
     # make-up
     total = t['L1'] + wrench * t['p']
     b.append(f'<section><h2>How far {lab} NPT screws in</h2>'
-             f'<p>A {lab} NPT fitting turns in by hand for {t["L1"]:.3f} in ({t["L1"] * IN:.1f} mm), about '
-             f'{t["turns"]:.1f} threads, before the flanks meet. The standard then allows {wrench} more threads of '
-             f'wrench make-up, for a total engagement of about {total:.3f} in ({total * IN:.1f} mm). '
+             f'<p>A {lab} NPT fitting turns in by hand for {fx(t["L1"], 3)} in ({fx(t["L1"] * IN, 1)} mm), about '
+             f'{fx(t["turns"], 1)} threads, before the flanks meet. The standard then allows {wrench} more threads of '
+             f'wrench make-up, for a total engagement of about {fx(total, 3)} in ({fx(total * IN, 1)} mm). '
              f'Tolerance on the hand-tight position is one thread either way, so a joint that stops a turn early '
              f'or late is still within the standard.</p>'
              f'<p>NPT threads do not seal by themselves. The crests and roots leave a spiral gap, so '
@@ -123,13 +123,13 @@ def build_npt(t, fams, prev, nxt):
     gt = next((x for x in fams['bsp'] if x['label'] == lab), None)
     if gt:
         same = 'the same pitch' if abs(gt['tpi'] - tpi) < 1e-9 else 'a different pitch'
-        rows = [(f'{plain} (this thread)', g(tpi), f"{t['D'] * IN:.3f}", f"{t['D']:.4f}", '60°', '1 in 16'),
-                (f'<a href="{gt["url"]}">{gt["name"]} (BSPP)</a>', g(gt['tpi']), f"{gt['d']:.3f}",
-                 f"{gt['d'] / IN:.4f}", '55°', 'parallel')]
+        rows = [(f'{plain} (this thread)', g(tpi), f"{fx(t['D'] * IN, 3)}", f"{fx(t['D'], 4)}", '60°', '1 in 16'),
+                (f'<a href="{gt["url"]}">{gt["name"]} (BSPP)</a>', g(gt['tpi']), f"{fx(gt['d'], 3)}",
+                 f"{fx(gt['d'] / IN, 4)}", '55°', 'parallel')]
         b.append(f'<section><h2>{lab} NPT against {gt["name"]} BSP</h2>'
                  f'<p>The British Standard Pipe thread of the same nominal size has {same} '
                  f'({g(gt["tpi"])} against {g(tpi)} threads per inch), a 55° flank angle instead of 60° and a '
-                 f'major diameter of {gt["d"]:.3f} mm against {t["D"] * IN:.3f} mm. '
+                 f'major diameter of {fx(gt["d"], 3)} mm against {fx(t["D"] * IN, 3)} mm. '
                  + ('Because the pitch matches, the two will screw together for a turn or two, but the flanks '
                     'do not mate and the joint will leak. ' if same == 'the same pitch' else
                     'The two do not screw together properly. ')
@@ -160,8 +160,8 @@ def npt_tap(t):
     lab = t['label']
     out = [f'<section id="tap-drill"><h2>{lab} NPT tap drill size</h2>']
     if not t['main']:
-        out.append(f'<div class="answer"><p>Bore before tapping {lab} NPT: <span class="big">{t["K0"]:.4f} in '
-                   f'({t["K0"] * IN:.2f} mm)</span></p><p>This is K<sub>0</sub>, the basic minor diameter at the '
+        out.append(f'<div class="answer"><p>Bore before tapping {lab} NPT: <span class="big">{fx(t["K0"], 4)} in '
+                   f'({fx(t["K0"] * IN, 2)} mm)</span></p><p>This is K<sub>0</sub>, the basic minor diameter at the '
                    f'small end of the thread.</p></div>'
                    f'<p>No tap drill is published for {lab} NPT. Threads this large are bored or milled, and '
                    f'ASME B1.20.1 gives the minor diameter K<sub>0</sub> as the basis for the hole size. Taper the '
@@ -169,11 +169,11 @@ def npt_tap(t):
         return ''.join(out)
     m = t['main']
     out.append(f'<div class="answer"><p>Tap drill for {lab} NPT: <span class="big">{m["name"]} '
-               f'({m["in"]:.4f} in, {m["mm"]:.2f} mm)</span></p>')
+               f'({fx(m["in"], 4)} in, {fx(m["mm"], 2)} mm)</span></p>')
     differ = bool(t['std'] and t['std']['name'] != m['name'])
     if differ:
         out.append(f'<p>This is the size printed on standard tap drill charts. ASME B1.20.1 suggests the '
-                   f'slightly smaller {t["std"]["name"]} ({t["std"]["in"]:.4f} in) for a fuller thread.</p></div>')
+                   f'slightly smaller {t["std"]["name"]} ({fx(t["std"]["in"], 4)} in) for a fuller thread.</p></div>')
     elif t['std']:
         out.append('<p>Standard tap drill charts and ASME B1.20.1 give the same size.</p></div>')
     else:
@@ -182,24 +182,24 @@ def npt_tap(t):
     rows, rc = [], []
     k0 = t['K0']
     rows.append(['Standard tap drill chart<span class="tag">usual choice</span>', m['name'],
-                 f"{m['in']:.4f}", f"{m['mm']:.2f}", f"{m['in'] - k0:+.4f}"])
+                 f"{fx(m['in'], 4)}", f"{fx(m['mm'], 2)}", f"{fx(m['in'] - k0, 4, True)}"])
     rc.append('rec')
     if t['std']:
         rows.append(['Drill only, no reaming (ASME B1.20.1)',
-                     t['std']['name'], f"{t['std']['in']:.4f}", f"{t['std']['mm']:.2f}",
-                     f"{t['std']['in'] - k0:+.4f}"])
+                     t['std']['name'], f"{fx(t['std']['in'], 4)}", f"{fx(t['std']['mm'], 2)}",
+                     f"{fx(t['std']['in'] - k0, 4, True)}"])
         rc.append('')
     if t['ream']:
-        rows.append(['Drill, then taper ream (ASME B1.20.1)', t['ream']['name'], f"{t['ream']['in']:.4f}",
-                     f"{t['ream']['mm']:.2f}", f"{t['ream']['in'] - k0:+.4f}"])
+        rows.append(['Drill, then taper ream (ASME B1.20.1)', t['ream']['name'], f"{fx(t['ream']['in'], 4)}",
+                     f"{fx(t['ream']['mm'], 2)}", f"{fx(t['ream']['in'] - k0, 4, True)}"])
         rc.append('')
     out.append(table(['Method', 'Drill', 'in', 'mm', 'Against K0 (in)'], rows, 'chart',
                      label=f"Tap drills for {lab} NPT", rowcls=rc))
     txt = (f'<p>The hole for a taper tap is a compromise, because a straight drilled hole meets a tapered '
-           f'thread. The minor diameter of the thread is {k0:.4f} in at the small end (K<sub>0</sub>) and grows '
+           f'thread. The minor diameter of the thread is {fx(k0, 4)} in at the small end (K<sub>0</sub>) and grows '
            f'by 1/16 in per inch of depth.')
     if differ:
-        txt += (f' The chart size of {m["name"]} is {m["in"] - t["std"]["in"]:.4f} in larger than the '
+        txt += (f' The chart size of {m["name"]} is {fx(m["in"] - t["std"]["in"], 4)} in larger than the '
                 f'{t["std"]["name"]} the standard suggests: it taps more easily but leaves shallower threads at '
                 f'the bottom of the hole. Use the smaller drill where the joint has to hold high pressure or '
                 f'the material is soft.')
@@ -220,13 +220,13 @@ def build_bsp(t, fams, prev, nxt):
     name = t['name']
     tpi = t['tpi']
     title = f"{name} BSP Tap Drill: {t['drill_name']}, {tpi} TPI — ISO 228-1"
-    desc = (f"{name} (BSPP {lab} in): tap drill {t['drill_name']}, {tpi} TPI, pitch {t['p']:.3f} mm. "
-            f"Major Ø {t['d']:.3f} mm ({t['d'] / IN:.4f} in), pitch Ø {t['d2']:.3f} mm, minor Ø {t['d1']:.3f} mm. "
+    desc = (f"{name} (BSPP {lab} in): tap drill {t['drill_name']}, {tpi} TPI, pitch {fx(t['p'], 3)} mm. "
+            f"Major Ø {fx(t['d'], 3)} mm ({fx(t['d'] / IN, 4)} in), pitch Ø {fx(t['d2'], 3)} mm, minor Ø {fx(t['d1'], 3)} mm. "
             f"55° parallel thread.")
     b = [f'<h1>{name} BSP Thread Dimensions and Tap Drill</h1>']
     lead = (f'{name} is the parallel British Standard Pipe thread (BSPP) of nominal size {lab}: {tpi} threads '
             f'per inch on a 55° Whitworth form with rounded crests and roots, and a major diameter of '
-            f'{t["d"]:.3f} mm ({t["d"] / IN:.4f} in). The size names the bore of the pipe it was once cut on, '
+            f'{fx(t["d"], 3)} mm ({fx(t["d"] / IN, 4)} in). The size names the bore of the pipe it was once cut on, '
             f'so nothing on the thread measures {lab} inch.')
     b.append(f'<p class="lead">{lead}</p>')
     if not t['in_iso']:
@@ -237,31 +237,31 @@ def build_bsp(t, fams, prev, nxt):
     if use:
         b.append(f'<p>{e(use)}</p>')
     b.append(facts([
-        ('Tap drill', t['drill_name'], f"{t['drill_in']:.4f} in, {bsp_pct(t, t['drill_mm']):.0f}% thread", True),
-        ('Threads per inch', str(tpi), f"pitch {t['p']:.3f} mm", False),
-        ('Major diameter', f"{t['d']:.3f} mm", f"{t['d'] / IN:.4f} in", False),
-        ('Pitch diameter', f"{t['d2']:.3f} mm", f"{t['d2'] / IN:.4f} in", False),
-        ('Minor diameter', f"{t['d1']:.3f} mm", f"{t['d1'] / IN:.4f} in", False),
-        ('Thread height', f"{t['h']:.3f} mm", f"{t['h'] / IN:.4f} in", False),
+        ('Tap drill', t['drill_name'], f"{fx(t['drill_in'], 4)} in, {fx(bsp_pct(t, t['drill_mm']), 0)}% thread", True),
+        ('Threads per inch', str(tpi), f"pitch {fx(t['p'], 3)} mm", False),
+        ('Major diameter', f"{fx(t['d'], 3)} mm", f"{fx(t['d'] / IN, 4)} in", False),
+        ('Pitch diameter', f"{fx(t['d2'], 3)} mm", f"{fx(t['d2'] / IN, 4)} in", False),
+        ('Minor diameter', f"{fx(t['d1'], 3)} mm", f"{fx(t['d1'] / IN, 4)} in", False),
+        ('Thread height', f"{fx(t['h'], 3)} mm", f"{fx(t['h'] / IN, 4)} in", False),
     ]))
-    labels = {'p': f"P = {t['p']:.3f} mm", 'maj': ('major Ø d', f"{t['d']:.3f} mm"),
-              'pit': ('pitch Ø d2', f"{t['d2']:.3f} mm"), 'min': ('minor Ø d1', f"{t['d1']:.3f} mm"),
-              'h': f"h = {t['h']:.3f} mm", 'r': f"r = {t['r']:.3f}"}
+    labels = {'p': f"P = {fx(t['p'], 3)} mm", 'maj': ('major Ø d', f"{fx(t['d'], 3)} mm"),
+              'pit': ('pitch Ø d2', f"{fx(t['d2'], 3)} mm"), 'min': ('minor Ø d1', f"{fx(t['d1'], 3)} mm"),
+              'h': f"h = {fx(t['h'], 3)} mm", 'r': f"r = {fx(t['r'], 3)}"}
     dg = svg.bsp_view(labels, f"Whitworth profile of {name}: 55 degree flanks with rounded crests and roots, "
-                              f"pitch {t['p']:.3f} mm, major diameter {t['d']:.3f} mm, pitch diameter "
-                              f"{t['d2']:.3f} mm, minor diameter {t['d1']:.3f} mm.")
+                              f"pitch {fx(t['p'], 3)} mm, major diameter {fx(t['d'], 3)} mm, pitch diameter "
+                              f"{fx(t['d2'], 3)} mm, minor diameter {fx(t['d1'], 3)} mm.")
     b.append('<section><h2>Thread profile</h2>'
              + svg.figure(dg, f"Whitworth profile with the {name} dimensions. Crests and roots are rounded to a "
-                              f"radius of {t['r']:.3f} mm.")
+                              f"radius of {fx(t['r'], 3)} mm.")
              + '</section>')
     rows = [
-        ('Major diameter d = D', f"{t['d']:.3f}", f"{t['d'] / IN:.4f}"),
-        ('Pitch diameter d<sub>2</sub> = D<sub>2</sub>', f"{t['d2']:.3f}", f"{t['d2'] / IN:.4f}"),
-        ('Minor diameter d<sub>1</sub> = D<sub>1</sub>', f"{t['d1']:.3f}", f"{t['d1'] / IN:.4f}"),
-        ('Pitch P', f"{t['p']:.3f}", f"{t['p'] / IN:.5f}"),
-        ('Thread height h (0.640327 × P)', f"{t['h']:.3f}", f"{t['h'] / IN:.4f}"),
-        ('Crest and root radius r (0.137329 × P)', f"{t['r']:.3f}", f"{t['r'] / IN:.4f}"),
-        ('Height of fundamental triangle H', f"{t['H']:.3f}", f"{t['H'] / IN:.4f}"),
+        ('Major diameter d = D', f"{fx(t['d'], 3)}", f"{fx(t['d'] / IN, 4)}"),
+        ('Pitch diameter d<sub>2</sub> = D<sub>2</sub>', f"{fx(t['d2'], 3)}", f"{fx(t['d2'] / IN, 4)}"),
+        ('Minor diameter d<sub>1</sub> = D<sub>1</sub>', f"{fx(t['d1'], 3)}", f"{fx(t['d1'] / IN, 4)}"),
+        ('Pitch P', f"{fx(t['p'], 3)}", f"{fx(t['p'] / IN, 5)}"),
+        ('Thread height h (0.640327 × P)', f"{fx(t['h'], 3)}", f"{fx(t['h'] / IN, 4)}"),
+        ('Crest and root radius r (0.137329 × P)', f"{fx(t['r'], 3)}", f"{fx(t['r'] / IN, 4)}"),
+        ('Height of fundamental triangle H', f"{fx(t['H'], 3)}", f"{fx(t['H'] / IN, 4)}"),
     ]
     rows2 = [('Threads per inch', str(tpi)), ('Flank angle', '55° (27.5° each side)'),
              ('Taper', 'none (parallel thread)')]
@@ -280,18 +280,18 @@ def build_bsp(t, fams, prev, nxt):
     rows, rc = [], []
     for v in cands:
         isr = abs(v - rec) < 1e-9
-        rows.append([f"{g(v, 2)} mm" + ('<span class="tag">recommended</span>' if isr else ''), f"{v:.2f}",
-                     f"{v / IN:.4f}", f"{bsp_pct(t, v):.0f}%", bar(bsp_pct(t, v))])
+        rows.append([f"{g(v, 2)} mm" + ('<span class="tag">recommended</span>' if isr else ''), f"{fx(v, 2)}",
+                     f"{fx(v / IN, 4)}", f"{fx(bsp_pct(t, v), 0)}%", bar(bsp_pct(t, v))])
         rc.append('rec' if isr else '')
     tb = table(['Drill', 'mm', 'in', '% thread', 'Thread engagement'], rows, 'chart',
                label=f"Tap drill options for {name}", rowcls=rc)
     tb = tb.replace('<td class="n"><span class="bar"', '<td class="barcell"><span class="bar"')
     b.append(f'<section id="tap-drill"><h2>{name} tap drill size</h2>'
              f'<div class="answer"><p>Tap drill for {name}: <span class="big">{t["drill_name"]} '
-             f'({t["drill_in"]:.4f} in)</span></p><p>This is {rec - t["d1"]:.2f} mm over the basic minor '
-             f'diameter of {t["d1"]:.3f} mm and leaves about {bsp_pct(t, rec):.0f}% thread.</p></div>'
+             f'({fx(t["drill_in"], 4)} in)</span></p><p>This is {fx(rec - t["d1"], 2)} mm over the basic minor '
+             f'diameter of {fx(t["d1"], 3)} mm and leaves about {fx(bsp_pct(t, rec), 0)}% thread.</p></div>'
              f'<p>ISO 228-1 puts the whole tolerance on the minor diameter of the internal thread above the '
-             f'basic size, so the hole is always drilled larger than {t["d1"]:.3f} mm. Drilling to the '
+             f'basic size, so the hole is always drilled larger than {fx(t["d1"], 3)} mm. Drilling to the '
              f'basic minor diameter itself leaves the tap cutting on its full profile and risks breaking it.</p>'
              + tb
              + '<p class="small muted">% thread = (major diameter − drill diameter) ÷ (2 × thread height).</p>'
@@ -325,13 +325,13 @@ def build_bsp(t, fams, prev, nxt):
     nt = next((x for x in fams['npt'] if x['label'] == lab), None)
     if nt:
         same = abs(nt['tpi'] - tpi) < 1e-9
-        rows = [(f'{name} (this thread)', str(tpi), f"{t['d']:.3f}", f"{t['d'] / IN:.4f}", '55°', 'parallel'),
-                (f'<a href="{nt["url"]}">{nt["plain"]}</a>', g(nt['tpi']), f"{nt['D'] * IN:.3f}",
-                 f"{nt['D']:.4f}", '60°', '1 in 16')]
+        rows = [(f'{name} (this thread)', str(tpi), f"{fx(t['d'], 3)}", f"{fx(t['d'] / IN, 4)}", '55°', 'parallel'),
+                (f'<a href="{nt["url"]}">{nt["plain"]}</a>', g(nt['tpi']), f"{fx(nt['D'] * IN, 3)}",
+                 f"{fx(nt['D'], 4)}", '60°', '1 in 16')]
         b.append(f'<section><h2>{name} against {lab} NPT</h2>'
                  f'<p>The American NPT thread of the same nominal size has {g(nt["tpi"])} threads per inch '
-                 f'against {tpi}, a 60° flank angle and an outside diameter of {nt["D"] * IN:.3f} mm against '
-                 f'{t["d"]:.3f} mm. '
+                 f'against {tpi}, a 60° flank angle and an outside diameter of {fx(nt["D"] * IN, 3)} mm against '
+                 f'{fx(t["d"], 3)} mm. '
                  + ('The pitch is the same, so the parts start to screw together, but the flank angles differ '
                     'and the joint will not hold pressure. ' if same else 'The parts do not fit each other. ')
                  + 'Use an adapter.</p>'
