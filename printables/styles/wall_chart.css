@@ -1,0 +1,69 @@
+/* 24 x 36 in poster. Sized for reading at 1.5 to 2 m: data 14 pt, sizes 16 pt bold. */
+@page { size: 24in 36in; margin: 0.5in 0.55in 0.45in; background: #fff; }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16mm;
+        border-bottom: 3mm solid #047857; padding-bottom: 6mm; margin-bottom: 8mm; }
+.head .logo { font-size: 30pt; }
+.head .titles { flex: 1; }
+.head h1 { font-size: 60pt; line-height: 1; margin: 0; font-weight: 700; letter-spacing: -.02em; }
+.head .sub { font-size: 22pt; margin-top: 3mm; color: #374151; font-weight: 500; }
+.head .sub b { font-weight: 700; }
+.head .qr { width: 52mm; }
+.head .qr .url { font-size: 10pt; margin-top: 1.5mm; }
+.head .brand { display: flex; flex-direction: column; gap: 5mm; align-items: flex-start; flex: none;
+               padding-right: 14mm; border-right: .6mm solid #d1d5db; }
+.head .legend { display: flex; gap: 2.5mm; flex-wrap: nowrap; }
+.legend span { color: #fff; font-weight: 700; font-size: 12pt; padding: 1mm 2.6mm; white-space: nowrap; border-radius: 1.5mm; }
+
+.cols { display: grid; grid-template-columns: 1.08fr 1fr 0.9fr 1.02fr; gap: 9mm; }
+.col > section + section, .col > section + .box, .col > .box + section { margin-top: 8mm; }
+.col > .note + .box { margin-top: 8mm; }
+
+section { break-inside: avoid; }
+section h2 { margin: 0; color: #fff; font-size: 21pt; font-weight: 700; padding: 2.4mm 4mm;
+             border-radius: 2mm 2mm 0 0; display: flex; justify-content: space-between; align-items: baseline; }
+section h2 small { font-size: 12pt; font-weight: 500; opacity: .92; }
+section table { border: 0.6mm solid currentColor; border-top: 0; }
+section th { font-size: 10.5pt; font-weight: 600; color: #374151; padding: 1.6mm 1.6mm 1.2mm;
+             border-bottom: .5mm solid #9ca3af; vertical-align: bottom; line-height: 1.15; background: #fff; }
+section td { font-size: 14pt; padding: 1.3mm 1.6mm; line-height: 1.2; color: #111827; white-space: nowrap; }
+section td.n, section th.n { text-align: right; }
+section td.sz { font-weight: 700; font-size: 16pt; }
+section td.sz small { font-weight: 500; font-size: 12pt; color: #374151; }
+section td.drill { font-weight: 700; font-size: 16pt; }
+section td.pct { color: #4b5563; font-size: 12pt; }
+section tr.secondary td.sz { font-weight: 600; color: #374151; }
+section td.sep, section th.sep { border-left: .4mm solid #d1d5db; }
+
+/* family colours */
+{% for k, c in colors.items() %}
+.f-{{ k }} h2 { background: {{ c }}; }
+.f-{{ k }} table { color: {{ c }}; }
+.f-{{ k }} tbody tr:nth-child(odd) td { background: color-mix(in srgb, {{ c }} 8%, white); }
+.f-{{ k }} td.drill { color: {{ c }}; }
+.legend .f-{{ k }} { background: {{ c }}; }
+{% endfor %}
+
+.eq { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.eq table + table { border-left: 0; }
+.eq td { font-size: 13pt; padding: .95mm 1.6mm; }
+.eq td.nm { font-weight: 700; font-size: 14pt; }
+.eq tr.frac td.nm { color: #111827; }
+.eq tr.num td.nm, .eq tr.let td.nm { color: #374151; }
+.eq tr.frac td { background: #e5e7eb !important; }
+
+.note { font-size: 11pt; color: #374151; padding: 2mm 1mm 0; line-height: 1.35; }
+
+.box { border: .6mm solid #047857; border-radius: 2mm; padding: 4mm 5mm; background: #ecfdf5;
+       break-inside: avoid; font-size: 13pt; line-height: 1.4; }
+.box h3 { margin: 0 0 2mm; font-size: 17pt; color: #065f46; }
+.box p { margin: 0 0 2mm; }
+.box .f { font-family: "JetBrains Mono", Menlo, monospace; font-size: 13pt; background: #fff;
+          border: .3mm solid #a7f3d0; border-radius: 1mm; padding: 1.5mm 2.5mm; margin: 1mm 0 2mm; }
+.box ul { margin: 0; padding-left: 5mm; }
+
+.foot { position: absolute; bottom: 0; left: 0; right: 0; border-top: 1mm solid #047857; padding-top: 3mm;
+        display: flex; justify-content: space-between; align-items: center; font-size: 12pt; color: #374151; }
+.foot b { color: #065f46; }
+.foot .logo { font-size: 16pt; }
+.col > .box + .box { margin-top: 6mm; }

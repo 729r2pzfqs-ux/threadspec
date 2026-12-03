@@ -1,0 +1,152 @@
+{% from "_parts.html" import logo, qrbox %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tap Drill and Clearance Hole Wall Chart — ThreadSpec.org</title>
+<meta name="author" content="ThreadSpec.org">
+<meta name="description" content="Tap drills and clearance holes for UNC, UNF, ISO metric, NPT and BSP threads">
+<link rel="stylesheet" href="styles/base.css">
+<style>{% include "wall_chart.css" %}</style>
+</head><body>
+
+<header class="head">
+  <div class="brand">
+    {{ logo() }}
+    <div class="legend">
+      <span class="f-unc">UNC</span><span class="f-unf">UNF</span><span class="f-metric">Metric</span>
+      <span class="f-metric-fine">Metric fine</span><span class="f-npt">NPT</span><span class="f-bsp">BSP</span>
+    </div>
+  </div>
+  <div class="titles">
+    <h1>Tap Drill &amp; Clearance Hole Chart</h1>
+    <div class="sub"><b>UNC · UNF · ISO metric · NPT · BSP</b> — tap drills, % thread, clearance holes, decimal equivalents</div>
+  </div>
+  {{ qrbox(qr, qr_path) }}
+</header>
+
+<div class="cols">
+<div class="col">
+  {% for key, title, rows in (('unc', 'UNC  Unified coarse', unc), ('unf', 'UNF  Unified fine', unf)) %}
+  <section class="f-{{ key }}">
+    <h2>{{ title }} <small>ASME B1.1 · inch</small></h2>
+    <table>
+      <thead><tr><th>Size</th><th class="n">TPI</th><th>Tap drill</th><th class="n">Decimal<br>in</th>
+        <th class="n">mm</th><th class="n">%<br>thd</th><th class="sep">Clear.<br>close</th><th>Clear.<br>normal</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr{% if r.secondary %} class="secondary"{% endif %}><td class="sz">{{ r.size }}</td><td class="n">{{ r.tpi }}</td>
+          <td class="drill mono">{{ r.drill }}</td><td class="n">{{ r.dec }}</td><td class="n">{{ r.mm }}</td>
+          <td class="n pct">{{ r.pct }}</td><td class="mono sep">{{ r.close }}</td><td class="mono">{{ r.normal }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+  <div class="note">Clearance holes: ASME B18.2.8 close and normal fit, as drill sizes. Grey sizes are secondary series.</div>
+  <div class="box">
+    <h3>Choosing a clearance hole</h3>
+    <p><b>Close</b> (ISO <b>fine</b>): parts must line up accurately, such as a
+      cover over a locating shoulder. Needs accurately spaced holes.</p>
+    <p><b>Normal</b> (ISO <b>medium</b>): the general-purpose choice, and the right one when holes are laid out
+      and drilled by hand.</p>
+    <p>Drill the tap drill in both parts, then open up the clearance side, to keep holes aligned.</p>
+  </div>
+</div>
+
+<div class="col">
+  <section class="f-metric">
+    <h2>ISO metric coarse <small>ISO 724 · mm</small></h2>
+    <table>
+      <thead><tr><th>Size</th><th class="n">Pitch</th><th>Tap drill<br>mm</th><th class="n">Decimal<br>in</th>
+        <th class="n">%<br>thd</th><th class="sep n">Clear.<br>fine</th><th class="n">Clear.<br>medium</th></tr></thead>
+      <tbody>
+      {% for r in metric %}
+        <tr{% if r.secondary %} class="secondary"{% endif %}><td class="sz">{{ r.size }}</td><td class="n">{{ r.pitch }}</td>
+          <td class="drill mono">{{ r.drill }}</td><td class="n">{{ r.dec }}</td><td class="n pct">{{ r.pct }}</td>
+          <td class="n sep">{{ r.close }}</td><td class="n">{{ r.normal }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <div class="note">Clearance holes: ISO 273 fine and medium series, mm.</div>
+  <section class="f-npt">
+    <h2>NPT taper pipe <small>ASME B1.20.1</small></h2>
+    <table>
+      <thead><tr><th>Size</th><th class="n">TPI</th><th class="n">Pipe OD<br>in</th><th>Tap drill</th>
+        <th class="n">Decimal<br>in</th><th class="sep">With<br>reamer</th></tr></thead>
+      <tbody>
+      {% for r in npt %}
+        <tr><td class="sz">{{ r.size }}</td><td class="n">{{ r.tpi }}</td><td class="n">{{ r.od }}</td>
+          <td class="drill mono">{{ r.drill }}</td><td class="n">{{ r.dec }}</td><td class="mono sep">{{ r.ream }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <div class="note">Tap drill as printed on standard shop charts. {{ npt_big }} in: bore to size, no standard drill.</div>
+  <div class="box">
+    <h3>NPT or BSP?</h3>
+    <p><b>NPT</b>: 60°, flat crests, 1 in 16 taper. Seals on the thread with sealant or PTFE tape.</p>
+    <p><b>BSP</b>: 55°, rounded crests. G is parallel and seals on a washer or O-ring; R and Rc are tapered
+      and seal on the thread.</p>
+    <p>1/2 and 3/4 are 14 TPI in both, so they start together but leak. Never mix them: use an adapter.</p>
+  </div>
+  <div class="box">
+    <h3>Percentage of thread</h3>
+    <div class="f">% thread = (major Ø − drill) ÷ (1.299 × pitch) × 100</div>
+    <p>About 75% gives nearly full strength in steel. Use 60–70% in hard or tough materials and for deep holes; tapping torque rises steeply above 80%.</p>
+    <p>Pitch in mm = 25.4 ÷ TPI.</p>
+  </div>
+</div>
+
+<div class="col">
+  <section class="f-metric-fine">
+    <h2>ISO metric fine <small>ISO 261 · mm</small></h2>
+    <table>
+      <thead><tr><th>Size</th><th class="n">Pitch</th><th>Tap drill<br>mm</th><th class="n">Decimal<br>in</th><th class="n">%<br>thd</th></tr></thead>
+      <tbody>
+      {% for r in fine %}
+        <tr{% if r.secondary %} class="secondary"{% endif %}><td class="sz">{{ r.size }}</td><td class="n">{{ r.pitch }}</td>
+          <td class="drill mono">{{ r.drill }}</td><td class="n">{{ r.dec }}</td><td class="n pct">{{ r.pct }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="f-bsp">
+    <h2>BSP parallel (G) <small>ISO 228-1</small></h2>
+    <table>
+      <thead><tr><th>Size</th><th class="n">TPI</th><th class="n">Major Ø<br>mm</th><th>Tap drill<br>mm</th><th class="n">Decimal<br>in</th></tr></thead>
+      <tbody>
+      {% for r in bsp %}
+        <tr><td class="sz">G{{ r.size }}</td><td class="n">{{ r.tpi }}</td><td class="n">{{ r.major }}</td>
+          <td class="drill mono">{{ r.drill }}</td><td class="n">{{ r.dec }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<div class="col">
+  <section class="f-drill">
+    <h2>Drill decimal equivalents <small>to 1 in</small></h2>
+    <div class="eq">
+    {% for part in eq %}
+      <table>
+        <thead><tr><th>Drill</th><th class="n">Inch</th><th class="n">mm</th></tr></thead>
+        <tbody>
+        {% for d in part %}
+          <tr class="{{ d.kind }}"><td class="nm mono">{{ d.name }}</td><td class="n">{{ d.dec }}</td><td class="n">{{ d.mm }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endfor %}
+    </div>
+  </section>
+  <div class="note">Number, letter and fractional drills in order of size. Fractional sizes are shaded.</div>
+</div>
+</div>
+
+<footer class="foot">
+  {{ logo() }}
+  <div><b>Data from threadspec.org</b> · ASME B1.1, ISO 724, ISO 261, ISO 273, ASME B18.2.8, ASME B1.20.1, ISO 228-1 · Machinery’s Handbook tap drills</div>
+  <div>Edition {{ edition }}</div>
+</footer>
+</body></html>

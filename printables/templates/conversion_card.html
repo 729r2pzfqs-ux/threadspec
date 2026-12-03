@@ -1,0 +1,50 @@
+{% from "_parts.html" import logo, qrbox %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Metric / Imperial Thread Conversion Card — ThreadSpec.org</title>
+<meta name="author" content="ThreadSpec.org">
+<meta name="description" content="Nearest metric and inch thread equivalents and clean re-tap sizes">
+<link rel="stylesheet" href="styles/base.css">
+<style>{% include "conversion_card.css" %}</style>
+</head><body>
+
+{% macro side(title_a, title_b, sub, rows, cls, from_head, to_head, strip_title, strip, strip_u1, strip_u2) %}
+<section class="side">
+  <div class="top">
+    <div>{{ logo() }}<h1>{{ title_a }} <span class="arrow">→</span> {{ title_b }}</h1><div class="sub">{{ sub }}</div></div>
+    {{ qrbox(qr, qr_path) }}
+  </div>
+  <table class="{{ cls }}">
+    <thead><tr><th>{{ from_head }}</th><th class="n">Ø {{ 'in' if cls == 't-metric' else 'mm' }}</th>
+      <th class="sep">Closest {{ to_head }}</th><th class="n">Ø diff.<br>mm</th><th class="n">Pitch<br>diff.</th>
+      <th class="sep">Re-tap clean to</th><th>Drill</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr{% if r.close %} class="close"{% endif %}>
+        <td class="b">{{ r.name }}{% if r.series %} <span class="s">{{ r.series }}</span>{% endif %}</td>
+        <td class="n mono">{{ r.din if cls == 't-metric' else r.dmm }}</td>
+        <td class="sep near">{{ r.near }}{% if r.near_series %} <span class="s">{{ r.near_series }}</span>{% endif %}</td>
+        <td class="n mono">{{ r.dd }}</td><td class="n mono">{{ r.dp }}</td>
+        <td class="sep re">{{ r.retap }}</td><td class="mono">{{ r.retap_drill }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="warn"><b>Closest is not interchangeable.</b> Highlighted rows start and feel right for a few turns, then bind or strip.
+    Replace the bolt and the nut together, or re-tap the hole.</div>
+  <div class="legend"><b>Re-tap clean:</b> the smallest {{ to_head }} coarse thread whose tap drill is at least the old
+    major Ø. Drill it out and tap: no trace of the old thread is left.</div>
+  <h2>{{ strip_title }}</h2>
+  <div class="strip">
+    {% for a, b in strip %}<div><b>{{ a }}</b>{{ b }}</div>{% endfor %}
+  </div>
+  <div class="legend" style="margin-top:.8mm">{{ strip_u1 }}, {{ strip_u2 }}. Pitch mm = 25.4 ÷ TPI.</div>
+  <div class="foot"><span><b>Data from threadspec.org</b> · ISO 724, ASME B1.1</span><span>Edition {{ edition }}</span></div>
+</section>
+{% endmacro %}
+
+{{ side('Metric', 'Inch', 'Closest Unified thread and clean re-tap size for metric coarse threads',
+        metric, 't-metric', 'Metric', 'inch', 'Metric pitch in threads per inch', pitches, 'top: pitch mm', 'below: TPI') }}
+{{ side('Inch', 'Metric', 'Closest ISO metric thread and clean re-tap size for Unified threads',
+        inch, 't-inch', 'Inch', 'metric', 'Threads per inch as pitch in mm', tpis, 'top: TPI', 'below: pitch mm') }}
+</body></html>

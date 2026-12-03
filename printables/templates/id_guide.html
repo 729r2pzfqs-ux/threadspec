@@ -1,0 +1,212 @@
+{% from "_parts.html" import logo, qrbox %}
+{% from "_flow.html" import flowchart %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Thread Identification Guide — ThreadSpec.org</title>
+<meta name="author" content="ThreadSpec.org">
+<meta name="description" content="Identify metric, Unified inch, NPT and BSP threads">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/diagrams.css">
+<style>{% include "id_guide.css" %}</style>
+</head><body>
+
+{# ------------------------------------------------ 1 cover #}
+<section class="page cover">
+  <div class="band">
+    {{ logo() }}
+    <h1>Thread<br>Identification<br>Guide</h1>
+    <p>Metric, Unified inch, NPT and BSP: measure a thread, name it, and avoid the look-alikes.</p>
+  </div>
+  <div class="body">
+    <figure class="art">{{ form_svg|safe }}</figure>
+    <ul class="toc">
+      {% for title in ('How to measure a thread', 'Identification flowchart', 'Metric vs Unified inch', 'Size tables',
+                       'Look-alike pairs', 'NPT vs BSP pipe threads', 'Pipe threads by size') %}
+      <li><span><span class="k">{{ loop.index }}</span>{{ title }}</span><span class="p">p.&#8202;{{ loop.index + 1 }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="bottom">
+    <div class="attr"><b>Data from threadspec.org</b><br>{{ total }} standard threads with dimensions, tap drills and
+      tolerances. Scan for the online thread identifier.<br><span class="small">Edition {{ edition }}</span></div>
+    {{ qrbox(qr, qr_path) }}
+  </div>
+</section>
+
+{# ------------------------------------------------ 2 measuring #}
+<section class="page">
+  <h2><span class="k">1</span>How to measure a thread</h2>
+  <p class="lead">Two numbers identify almost every thread: the major diameter and the pitch. A third check,
+    taper, separates pipe threads from fastener threads.</p>
+  <div class="tools">
+    <div><b>Caliper</b>Diameter across the crests, to 0.02 mm or 0.001 in.</div>
+    <div><b>Pitch gauge</b>Metric and inch leaves. The most reliable way to find the pitch.</div>
+    <div><b>Ruler</b>No gauge: measure 10 threads and divide, or count threads in 1 in.</div>
+    <div><b>Magnifier</b>Shows whether crests are flat (60°) or rounded (55°).</div>
+  </div>
+  <ol class="steps">
+    <li><b>Diameter.</b> Measure across the crests of a bolt; it reads 0.05–0.3 mm under nominal, so round
+      up. In a nut or tapped hole the bore is the minor diameter, close to the tap drill.</li>
+    <li><b>Pitch.</b> Try metric and inch gauge leaves until one sits along the whole thread with no light showing.</li>
+    <li><b>Metric or inch.</b> A round metric pitch (1.0, 1.25, 1.5 mm) means metric. A whole number of
+      threads per inch (13, 16, 20, 24) means inch.</li>
+    <li><b>Parallel or taper.</b> If the diameter differs at the two ends, it is a taper pipe thread.</li>
+    <li><b>Flank angle.</b> Flat crests with sharp corners are 60° (metric, Unified, NPT). Rounded crests and
+      roots are 55° Whitworth (BSP).</li>
+  </ol>
+  <div class="note"><b>Check over at least 10 threads.</b> Some metric and inch pitches differ by less than 2%.
+    Over two or three threads they look identical; over ten the gauge visibly drifts out of step.</div>
+  <h3>Pitch and threads per inch <span class="small">(* within 2% of an inch pitch)</span></h3>
+  <table>
+    <thead><tr><th class="n">Pitch mm</th><th class="n">= TPI</th><th class="n">Nearest inch TPI</th>
+      <th class="n">Pitch mm</th><th class="n">= TPI</th><th class="n">Nearest inch TPI</th></tr></thead>
+    <tbody>
+    {% set half = (pitch_tpi|length + 1) // 2 %}
+    {% for i in range(half) %}{% set a = pitch_tpi[i] %}{% set b = pitch_tpi[i + half] if i + half < pitch_tpi|length else none %}
+      <tr><td class="n b">{{ a.p }}</td><td class="n">{{ a.tpi }}</td><td class="n">{{ a.near }}{% if a.warn %} *{% endif %}</td>
+        {% if b %}<td class="n b">{{ b.p }}</td><td class="n">{{ b.tpi }}</td><td class="n">{{ b.near }}{% if b.warn %} *{% endif %}</td>{% else %}<td></td><td></td><td></td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{# ------------------------------------------------ 3 flowchart #}
+<section class="page">
+  <h2><span class="k">2</span>Identification flowchart</h2>
+  <p>Start at the top with the part in hand, a caliper and a pitch gauge. Each answer narrows the family; the
+    tables on the following pages give the size.</p>
+  <div class="flow">{{ flowchart(colors, facts.tpi20_mm) }}</div>
+</section>
+
+{# ------------------------------------------------ 4 metric vs unified #}
+<section class="page">
+  <h2><span class="k">3</span>Metric vs Unified inch</h2>
+  <p class="lead">ISO metric and Unified threads share the same 60° profile. What differs is the unit, how the
+    pitch is stated, and the size steps, so the two are never interchangeable.</p>
+  <table class="cmp t-cmp">
+    <thead><tr><th></th><th>ISO metric</th><th>Unified inch</th></tr></thead>
+    <tbody>
+      <tr><td>Standards</td><td>ISO 68-1, ISO 261, ISO 724, ISO 965</td><td>ASME B1.1</td></tr>
+      <tr><td>Designation</td><td>M8×1.25 (Ø × pitch in mm); coarse pitch often omitted: M8</td><td>5/16-18 UNC (Ø in inches, threads per inch)</td></tr>
+      <tr><td>Pitch</td><td>Distance between crests, mm</td><td>Threads per inch (TPI)</td></tr>
+      <tr><td>Series</td><td>Coarse; fine (one or more per Ø)</td><td>UNC coarse, UNF fine, UNEF extra fine</td></tr>
+      <tr><td>Small sizes</td><td>M1 to M5 by Ø in mm</td><td>Numbered #0 to #12 (#10 = 0.190 in)</td></tr>
+      <tr><td>Profile</td><td>60°; crest flat P/8 on the bolt, P/4 in the nut</td><td>60°; the same basic profile</td></tr>
+      <tr><td>Tolerance class</td><td>6g bolt / 6H nut (medium)</td><td>2A bolt / 2B nut (general)</td></tr>
+      <tr><td>Head marking</td><td>Property class: 8.8, 10.9, 12.9</td><td>SAE grade lines: none, 3 (Gr 5), 6 (Gr 8)</td></tr>
+    </tbody>
+  </table>
+  <h3>Quick tells</h3>
+  <ol class="steps">
+    <li><b>Read the pitch.</b> Metric pitch gauges give 0.5, 0.7, 0.8, 1, 1.25, 1.5, 1.75, 2 mm. Inch gauges
+      give whole TPI: 32, 24, 20, 18, 16, 13, 11, 10.</li>
+    <li><b>Read the diameter.</b> 6.00, 8.00, 10.00 mm is metric. {{ facts.in_mm['1/4'] }} (1/4), {{ facts.in_mm['5/16'] }} (5/16), {{ facts.in_mm['3/8'] }} (3/8) mm is inch.</li>
+    <li><b>Read the head.</b> Numbers like 8.8 or 10.9 mean metric; radial lines mean SAE inch grades.</li>
+    <li><b>Check the wrench.</b> A bolt that takes a 13 mm wrench is usually M8; one that takes 1/2 in is usually 5/16.</li>
+  </ol>
+  <div class="tip">A nut that spins on freely for two turns and then locks is the classic sign of a metric/inch
+    mismatch. Stop: forcing it strips both parts. See the look-alike pairs on page 6.</div>
+</section>
+
+{# ------------------------------------------------ 5 size tables #}
+<section class="page">
+  <h2><span class="k">4</span>Size tables</h2>
+  <h3>ISO metric coarse, with the fine pitches for each Ø</h3>
+  <table>
+    <thead><tr><th>Size</th><th class="n">Ø mm</th><th class="n">Ø in</th><th class="n">Coarse pitch</th>
+      <th class="n">≈ TPI</th><th class="n">Fine pitches</th></tr></thead>
+    <tbody>
+    {% for r in metric %}<tr><td class="b">{{ r.size }}</td><td class="n">{{ r.dmm }}</td><td class="n">{{ r.din }}</td>
+      <td class="n b">{{ r.p }}</td><td class="n">{{ r.tpi }}</td><td class="n">{{ r.fine }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <h3>Unified inch: threads per inch by series</h3>
+  <table class="t-unc">
+    <thead><tr><th>Size</th><th class="n">Ø in</th><th class="n">Ø mm</th><th class="n">UNC</th>
+      <th class="n">UNF</th><th class="n">UNEF</th></tr></thead>
+    <tbody>
+    {% for r in unified %}<tr><td class="b">{{ r.size }}</td><td class="n">{{ r.din }}</td><td class="n">{{ r.dmm }}</td>
+      <td class="n b">{{ r.unc }}</td><td class="n">{{ r.unf }}</td><td class="n">{{ r.unef }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="small">Basic major diameters per ISO 724 and ASME B1.1. Full tables for {{ counts['metric'] + counts['metric-fine'] }} metric and
+    {{ counts['unc'] + counts['unf'] + counts['unef'] }} Unified threads at threadspec.org.</p>
+</section>
+
+{# ------------------------------------------------ 6 look-alikes #}
+<section class="page">
+  <h2><span class="k">5</span>Look-alike pairs</h2>
+  <p class="lead">These metric and inch threads are close enough for a nut of one to start on a bolt of the
+    other. None is interchangeable: the joint binds after a few turns, or goes together loosely and strips
+    under load.</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Inch</th><th class="n">Ø mm<br>metric</th><th class="n">Ø mm<br>inch</th>
+      <th class="n">Ø diff.<br>mm</th><th class="n">Pitch mm<br>metric</th><th class="n">Pitch mm<br>inch</th><th class="n">Pitch<br>diff.</th></tr></thead>
+    <tbody>
+    {% for r in confused %}<tr><td class="b">{{ r.m }}</td><td class="b">{{ r.u }} <span class="small">{{ r.u_series }}</span></td>
+      <td class="n">{{ r.md }}</td><td class="n">{{ r.ud }}</td><td class="n b">{{ r.dd }}</td>
+      <td class="n">{{ r.mp }}</td><td class="n">{{ r.up }}</td><td class="n b">{{ r.dp }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <div class="note">{% set p = facts.m5_10 %}<b>M5 and #10-32 are the closest pair.</b> The pitches differ by less than {{ (p.dp_abs + 0.999)|int }}% and the
+    diameters by {{ p.dd_abs }} mm. Only the diameter tells them apart: {{ p.md }} mm against {{ p.ud }} mm.</div>
+  <h3>How to tell a pair apart</h3>
+  <ol class="steps">
+    <li><b>Diameter first.</b> Measure an undamaged part of the thread and compare with both columns. Where
+      the diameters are almost equal (M8 and 5/16 differ by {{ facts.m8_516.dd_abs }} mm), the pitch decides.</li>
+    <li><b>Pitch over 10 threads.</b> The metric and inch gauge leaves drift apart by a visible gap.</li>
+    <li><b>Known-good mate.</b> Try a nut or bolt from a labeled bin. It should run its full length by hand.</li>
+    <li><b>Tap drill.</b> A tapped hole's bore matches the tap drill of its own thread: M8 {{ facts.m8_drill }} mm, 5/16-18 {{ facts.u516_drill }} ({{ facts.u516_drill_mm }} mm).</li>
+  </ol>
+  <div class="tip">Never chase a metric hole with an inch tap (or the reverse) to make a bolt fit. The old and
+    new threads cross each other and the hole loses most of its strength.</div>
+</section>
+
+{# ------------------------------------------------ 7 NPT vs BSP #}
+<section class="page">
+  <h2><span class="k">6</span>NPT vs BSP pipe threads</h2>
+  <p>NPT is the standard in the United States and Canada; BSP almost everywhere else. They differ in flank
+    angle, crest shape, pitch and diameter, so an NPT fitting does not seal in a BSP port even when it screws in.</p>
+  <table class="cmp t-pipe">
+    <thead><tr><th></th><th>NPT</th><th>BSP parallel (G)</th><th>BSP taper (R)</th></tr></thead>
+    <tbody>
+      <tr><td>Standard</td><td>ASME B1.20.1</td><td>ISO 228-1</td><td>ISO 7-1, EN 10226</td></tr>
+      <tr><td>Flank angle</td><td>60°</td><td>55°</td><td>55°</td></tr>
+      <tr><td>Crests</td><td>flat</td><td>rounded</td><td>rounded</td></tr>
+      <tr><td>Taper</td><td>1 in 16</td><td>none</td><td>1 in 16</td></tr>
+      <tr><td>Seals on</td><td>the thread, with sealant</td><td>washer or O-ring at the face</td><td>the thread, with sealant</td></tr>
+      <tr><td>Marking</td><td>1/2-14 NPT</td><td>G1/2</td><td>R1/2 male; Rc1/2, Rp1/2 female</td></tr>
+    </tbody>
+  </table>
+  <figure>{{ form_svg|safe }}<figcaption>The two forms at the same pitch: NPT is deeper and sharper.</figcaption></figure>
+  <figure>{{ seal_svg|safe }}<figcaption>Taper threads seal along the thread; parallel G threads seal on a separate face seal.</figcaption></figure>
+</section>
+
+{# ------------------------------------------------ 8 pipe by size #}
+<section class="page">
+  <h2><span class="k">7</span>Pipe threads by size</h2>
+  <p>The nominal sizes match, the threads do not. Only 1/2 and 3/4 have the same pitch in both systems (highlighted),
+    and those are the dangerous ones: the parts engage and feel tight, then leak under pressure.</p>
+  <table class="t-pipe">
+    <thead><tr><th>Size</th><th class="n">NPT TPI</th><th class="n">NPT OD mm</th><th class="n">BSP TPI</th>
+      <th class="n">BSP Ø mm</th><th class="n">Pitch</th></tr></thead>
+    <tbody>
+    {% for r in pipe %}<tr{% if r.same %} class="warn"{% endif %}><td class="b">{{ r.size }}</td><td class="n b">{{ r.npt_tpi }}</td>
+      <td class="n">{{ r.npt_od }}</td><td class="n b">{{ r.bsp_tpi }}</td><td class="n">{{ r.bsp_d }}</td>
+      <td class="n">{{ 'same' if r.same else 'differs' }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <h3>Telling them apart</h3>
+  <ol class="steps">
+    <li><b>Count TPI.</b> 27, 18, 11.5 or 8 means NPT. 28, 19 or 11 means BSP. 14 can be either.</li>
+    <li><b>Look at the crests.</b> Flat and sharp: NPT. Smoothly rounded: BSP.</li>
+    <li><b>Check for a sealing face</b> or O-ring groove beside the thread: BSP parallel (G).</li>
+  </ol>
+  <p class="small">To join the two, use an adapter with one thread of each kind. Extra tape does not make mismatched threads hold pressure.</p>
+  <div class="back">
+    {{ qrbox(qr_pipe, '/npt-vs-bsp/') }}
+    <div>{{ logo() }}<p><b>Data from threadspec.org</b>: dimensions per ASME B1.1, ISO 724, ASME B1.20.1 and ISO 228-1.</p>
+      <p class="small">Free reference for {{ total }} threads: dimensions, tolerances, tap drills, clearance holes. Edition {{ edition }}.</p></div>
+  </div>
+</section>
+</body></html>

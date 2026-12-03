@@ -1,0 +1,16 @@
+/* The site's inline SVG diagram styles (assets/site.css, .dg rules) with literal colours. */
+.dg { display: block; width: 100%; height: auto; }
+.dg text { font: 11.5px "Inter", Arial, sans-serif; fill: #111827; }
+.dg .t-s { font-size: 9px; }
+.dg .t-m { fill: #4b5563; }
+.dg .t-b { font-weight: 700; }
+.dg .t-br { fill: #065f46; font-weight: 700; }
+.dg .metal { fill: #d1d5db; stroke: #374151; stroke-width: 1.5; stroke-linejoin: round; }
+.dg .nut { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.5; stroke-linejoin: round; }
+.dg .edge { fill: none; stroke: #374151; stroke-width: 1; stroke-linecap: round; }
+.dg .dim { fill: none; stroke: #374151; stroke-width: 1; }
+.dg .ext { fill: none; stroke: #6b7280; stroke-width: .75; }
+.dg .cl { fill: none; stroke: #6b7280; stroke-width: 1; stroke-dasharray: 12 3 2 3; }
+.dg .hl { fill: none; stroke: #047857; stroke-width: 2.5; stroke-linejoin: round; }
+.dg .hl2 { fill: none; stroke: #b45309; stroke-width: 2.5; stroke-linejoin: round; }
+.dg .seal { fill: #b45309; }
