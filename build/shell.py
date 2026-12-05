@@ -3,6 +3,8 @@ import json
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
+from etsy_cta import cta_for
+
 SITE = 'https://threadspec.org'
 TODAY = '2026-09-29'
 TODAY_TEXT = '29 September 2026'
@@ -179,6 +181,7 @@ def page(url, title, desc, body, trail=None, schema=None, og_image='/og-image.pn
 <main id="main"{' class="wide"' if wide else ''}>
 {crumbs_html}
 {body}
+{'' if noindex else cta_for(url)}
 </main>
 {FOOT}
 {scripts}</body>

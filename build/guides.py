@@ -631,6 +631,7 @@ def privacy():
          'googlesyndication.com) and from Ahrefs (analytics.ahrefs.com). The stylesheet and all diagrams are '
          'served from this site. When your browser requests a third-party script, the operator of that service '
          'receives your IP address as part of the request.</p></section>',
+         '<section><h2>Printable charts</h2><p>Some pages link to printable versions of our charts, sold as PDF downloads in our Etsy shop, WorkshopCharts. The links carry no tracking parameters. Following one takes you to etsy.com, where Etsy\'s own privacy policy and cookies apply, and any purchase is handled entirely by Etsy: we never see your payment details.</p></section>',
          '<section><h2>Your rights</h2><p>Depending on where you live, for example under the GDPR or the CCPA, '
          'you may have the right to access, correct or delete personal data. We hold no personal data about '
          'visitors, so such requests are usually best sent to Google. For anything else, contact us and we '
