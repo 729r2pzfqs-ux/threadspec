@@ -1,7 +1,7 @@
 /* 8 page booklet, 5.5 x 8.5 in (half letter): prints two-up on letter and folds. */
 @page { size: 5.5in 8.5in; margin: 0.5in 0.45in 0.55in;
   @bottom-left { content: "Data from threadspec.org"; font: 600 7.5pt "Inter", Arial, sans-serif; color: #065f46; }
-  @bottom-right { content: counter(page); font: 700 8pt "JetBrains Mono", Menlo, monospace; color: #374151; }
+  @bottom-right { content: counter(page); font: 700 8pt "JetBrains Mono", monospace; color: #374151; }
   @top-right { content: "Thread Identification Guide"; font: 500 7pt "Inter", Arial, sans-serif; color: #6b7280; }
 }
 @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } @top-right { content: none; } }
@@ -64,7 +64,7 @@ figcaption { font-size: 7.4pt; color: #4b5563; margin-top: 1mm; }
 .cover .toc { list-style: none; margin: 0; padding: 0; font-size: 9.5pt; }
 .cover .toc li { display: flex; justify-content: space-between; border-bottom: .25mm dotted #9ca3af; padding: .6mm 0; }
 .cover .toc .k { font-size: 7.5pt; padding: .2mm 1.3mm; margin-right: 2.2mm; vertical-align: 1pt; }
-.cover .toc .p { font-family: "JetBrains Mono", Menlo, monospace; font-weight: 700; color: #047857; }
+.cover .toc .p { font-family: "JetBrains Mono", monospace; font-weight: 700; color: #047857; }
 .cover .bottom { position: absolute; left: .45in; right: .45in; bottom: .4in; display: flex;
                  justify-content: space-between; align-items: flex-end; }
 .cover .bottom .qr { width: 26mm; }

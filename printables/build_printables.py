@@ -342,10 +342,10 @@ def main():
         'site': SITE, 'colors': COLORS, 'edition': when.strftime('%B %Y'),
         'year': when.year,
     }
-    missing = [f for f in ('JetBrainsMono-Regular.ttf', 'JetBrainsMono-Bold.ttf')
-               if not os.path.isfile(os.path.join(HERE, 'fonts', f))]
+    missing = [f'JetBrainsMonoNL-{w}.ttf' for w in ('Regular', 'Medium', 'SemiBold', 'Bold')
+               if not os.path.isfile(os.path.join(HERE, 'fonts', f'JetBrainsMonoNL-{w}.ttf'))]
     if missing:
-        print(f"note: fonts/{', '.join(missing)} not found, numbers fall back to Menlo")
+        sys.exit(f"fonts/{', '.join(missing)} missing: the numbers would fall back to a system font")
     print('writing printables/output/')
     render(env, 'wall_chart.html', 'tap-drill-wall-chart.pdf',
            {**common, **wall_data(fams), 'qr': qr('/tap-drill-chart/'), 'qr_path': '/tap-drill-chart/'})

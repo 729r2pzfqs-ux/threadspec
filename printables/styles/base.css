@@ -9,15 +9,17 @@
              unicode-range: U+0100-024F, U+2020-20FF, U+2113-2C7F; }
 @font-face { font-family: "Inter"; font-weight: 700; src: url(../fonts/inter-latin-ext-700.woff2);
              unicode-range: U+0100-024F, U+2020-20FF, U+2113-2C7F; }
-/* JetBrains Mono: put JetBrainsMono-Regular.ttf and JetBrainsMono-Bold.ttf in printables/fonts/.
-   Without them the numbers fall back to Menlo. */
-@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(../fonts/JetBrainsMono-Regular.ttf); }
-@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(../fonts/JetBrainsMono-Bold.ttf); }
+/* JetBrains Mono NL 2.304 (OFL, fonts/OFL-JetBrainsMono.txt): the no-ligature build, so digit
+   sequences like 0x or -> print as typed. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(../fonts/JetBrainsMonoNL-Regular.ttf); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../fonts/JetBrainsMonoNL-Medium.ttf); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url(../fonts/JetBrainsMonoNL-SemiBold.ttf); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(../fonts/JetBrainsMonoNL-Bold.ttf); }
 
 html { color: #111827; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; font-weight: 400;
        -weasy-hyphens: none; }
 body { margin: 0; }
-.mono, td.n, th.n { font-family: "JetBrains Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+.mono, td.n, th.n { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
 
 /* logo: gear mark + wordmark, as in the site header */
 .logo { display: flex; align-items: center; gap: .35em; color: #065f46; font-weight: 700;
@@ -29,7 +31,7 @@ body { margin: 0; }
 .qr svg { display: block; width: 100%; height: auto; }
 .qr { text-align: center; }
 .qr .url .nb { white-space: nowrap; }
-.qr .url { font-family: "JetBrains Mono", Menlo, monospace; color: #065f46; }
+.qr .url { font-family: "JetBrains Mono", monospace; color: #065f46; }
 
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; }
@@ -37,4 +39,4 @@ th, td { text-align: left; }
 .secondary { color: #4b5563; }
 
 /* Inter as shipped here is the Latin subset, which has no arrows: draw them from the mono font. */
-.arrow { font-family: "JetBrains Mono", Menlo, monospace; font-weight: 400; }
+.arrow { font-family: "JetBrains Mono", monospace; font-weight: 400; }

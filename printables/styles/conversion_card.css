@@ -19,7 +19,7 @@ td { padding: .75mm .8mm; border-bottom: .2mm solid #e5e7eb; white-space: nowrap
 td.n, th.n { text-align: right; }
 td.b { font-weight: 700; font-size: 7.4pt; }
 td .s { font-size: 5.4pt; color: #4b5563; font-weight: 500; }
-td.mono { font-family: "JetBrains Mono", Menlo, monospace; font-size: 6.4pt; }
+td.mono { font-family: "JetBrains Mono", monospace; font-size: 6.4pt; }
 tbody tr:nth-child(even) td { background: #f3f4f6; }
 tr.close td { background: #fffbeb !important; }
 tr.close td.near { color: #b45309; font-weight: 700; }
@@ -34,7 +34,7 @@ td.re { font-weight: 700; }
 .legend b { color: #111827; }
 
 .strip { display: grid; grid-template-columns: repeat(5, 1fr); border: .3mm solid #d1d5db; border-radius: 1mm; }
-.strip div { text-align: center; padding: .7mm 0; border-right: .2mm solid #e5e7eb; font-family: "JetBrains Mono", Menlo, monospace; font-size: 6.2pt; }
+.strip div { text-align: center; padding: .7mm 0; border-right: .2mm solid #e5e7eb; font-family: "JetBrains Mono", monospace; font-size: 6.2pt; }
 .strip div:nth-child(5n) { border-right: 0; }
 .strip div:nth-child(n+6) { border-top: .2mm solid #e5e7eb; }
 .strip b { display: block; font-size: 7pt; }

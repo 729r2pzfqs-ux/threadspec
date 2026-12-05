@@ -23,8 +23,9 @@ WeasyPrint needs Pango (`brew install pango` on macOS).
 
 - `templates/` Jinja2 templates; `_parts.html` holds the logo and QR block, `_flow.html` the flowchart
 - `styles/` print CSS with `@page` rules; `base.css` is shared, `diagrams.css` styles the site's SVG diagrams
-- `fonts/` Inter (Latin subset, OFL). Add `JetBrainsMono-Regular.ttf` and `JetBrainsMono-Bold.ttf`
-  for the numbers; without them the build falls back to Menlo.
+- `fonts/` Inter (Latin subset, OFL) for text and JetBrains Mono NL 2.304 (OFL, `OFL-JetBrainsMono.txt`)
+  for numbers, in weights 400 to 700. NL is the build without code ligatures. The build stops if a
+  JetBrains Mono file is missing, so no system font ends up in the PDFs.
 
 ## Print notes
 

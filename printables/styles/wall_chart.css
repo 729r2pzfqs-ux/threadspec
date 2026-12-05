@@ -58,7 +58,7 @@ section td.sep, section th.sep { border-left: .4mm solid #d1d5db; }
        break-inside: avoid; font-size: 13pt; line-height: 1.4; }
 .box h3 { margin: 0 0 2mm; font-size: 17pt; color: #065f46; }
 .box p { margin: 0 0 2mm; }
-.box .f { font-family: "JetBrains Mono", Menlo, monospace; font-size: 13pt; background: #fff;
+.box .f { font-family: "JetBrains Mono", monospace; font-size: 13pt; background: #fff;
           border: .3mm solid #a7f3d0; border-radius: 1mm; padding: 1.5mm 2.5mm; margin: 1mm 0 2mm; }
 .box ul { margin: 0; padding-left: 5mm; }
 
