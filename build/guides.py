@@ -586,6 +586,10 @@ def about(fams):
     return page('/about/', title, desc, '\n'.join(b), trail=[('About', None)], schema=schema)
 
 
+# The privacy policy changes on its own schedule; set this when its text changes.
+PRIVACY_UPDATED_TEXT = '22 December 2026'
+
+
 def privacy():
     mail = ('<!--email_off--><a href="mailto:info&#64;threadspec&#46;org">info&#64;threadspec&#46;org</a>'
             '<!--/email_off-->')
@@ -593,7 +597,7 @@ def privacy():
     desc = ('Privacy policy for ThreadSpec.org: what data is collected, how Google Analytics and Google AdSense '
             'cookies are used, and how to contact us.')
     b = ['<h1>Privacy Policy</h1>',
-         f'<p class="muted">Last updated: {TODAY_TEXT}</p>',
+         f'<p class="muted">Last updated: {PRIVACY_UPDATED_TEXT}</p>',
          '<p class="lead">ThreadSpec.org is a free reference website. We keep data collection to a minimum; '
          'this page explains what is collected and why.</p>',
          '<section><h2>What we collect</h2><p>The site has no accounts and never asks for a name, an email '
@@ -614,13 +618,17 @@ def privacy():
          '<p>You can turn off personalised advertising in '
          '<a href="https://myadcenter.google.com/" rel="noopener">Google My Ad Center</a>, opt out of some '
          'third-party vendors’ use of cookies at '
-         '<a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info/choices</a>, and read '
+         '<a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info/choices</a> or, in Europe, at '
+         '<a href="https://www.youronlinechoices.eu/" rel="noopener">youronlinechoices.eu</a>, and read '
          '<a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses '
-         'information from sites that use its services</a>.</p></section>',
+         'information from sites that use its services</a>.</p>'
+         '<p>Residents of some US states, such as California, have the right to opt out of the sale or sharing of '
+         'personal information for targeted advertising. The Google My Ad Center and aboutads.info links above '
+         'can be used for this.</p></section>',
          '<section><h2>Consent in Europe</h2><p>For visitors in the European Economic Area, the United Kingdom '
          'and Switzerland, analytics and advertising storage is switched off by default. It is enabled only '
          'after you give consent in the message shown on your first visit. You can change your choice at any '
-         'time through the privacy link that message leaves on the page.</p></section>',
+         'time through the “Privacy and cookie settings” link that Google shows at the bottom of the page.</p></section>',
          '<section><h2>Cookies</h2><p>The cookies on this site are set by Google Analytics (names beginning with '
          '_ga) and by Google AdSense and its advertising partners. We set no cookies of our own. Blocking or '
          'deleting these cookies does not affect how the site works.</p></section>',
